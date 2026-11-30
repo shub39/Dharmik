@@ -34,14 +34,6 @@ sealed interface PlaylistSource {
 
     /** The verses of a user collection, which doubles as a custom playlist. */
     data class Collection(val id: Long, val name: String) : PlaylistSource
-
-    /** Snake case token used as an analytics property. */
-    val key: String
-        get() =
-            when (this) {
-                is Chapter -> "chapter"
-                is Collection -> "collection"
-            }
 }
 
 /** A playable list of verse tracks. */

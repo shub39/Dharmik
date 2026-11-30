@@ -16,9 +16,6 @@
  */
 package com.shub39.dharmik.di
 
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.DharmikLogger
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BillingHandler
 import com.shub39.dharmik.shared.core.domain.SubscriptionResult
 import com.shub39.dharmik.shared.logic.di.LogicModules
@@ -34,15 +31,6 @@ import org.koin.core.annotation.Single
 @Module(includes = [UIModules::class, LogicModules::class])
 @ComponentScan("com.shub39.dharmik")
 class DharmikModules {
-    /** The desktop harness only logs events; it never talks to an analytics backend. */
-    @Single
-    fun provideAnalyticsWrapper(): AnalyticsWrapper =
-        object : AnalyticsWrapper {
-            override fun trackEvent(event: AnalyticsEvent, properties: Map<String, Any>) {
-                DharmikLogger.d("Analytics", "${event.name}: $properties")
-            }
-        }
-
     /** The desktop harness has no billing backend, so everything is considered unlocked. */
     @Single
     fun provideBillingHandler(): BillingHandler =

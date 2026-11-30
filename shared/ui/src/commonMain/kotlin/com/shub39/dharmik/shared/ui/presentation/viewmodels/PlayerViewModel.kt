@@ -18,8 +18,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.AudioTrack
 import com.shub39.dharmik.shared.core.domain.AudioVariant
 import com.shub39.dharmik.shared.core.domain.BgRepo
@@ -68,7 +66,6 @@ class PlayerViewModel(
     @Provided private val bgRepo: BgRepo,
     @Provided private val datastore: PreferencesRepo,
     @Provided private val billing: BillingHandler,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
     private val chapterCache = mutableMapOf<Long, List<GitaVerse>>()
@@ -82,18 +79,6 @@ class PlayerViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     init {
-        analytics.trackEvent(
-            AnalyticsEvent.PLAYER_VIEWED,
-            mapOf(
-                "source" to
-                    when {
-                        route.chapter != null -> "chapter"
-                        route.collectionId != null -> "collection"
-                        else -> "session"
-                    }
-            ),
-        )
-
         viewModelScope.launch { startFromRoute() }
     }
 
@@ -119,10 +104,7 @@ class PlayerViewModel(
             PlayerAction.Retry ->
                 viewModelScope.launch { controller.select(_state.value.playback.index) }
 
-            PlayerAction.OpenQueue -> {
-                analytics.trackEvent(AnalyticsEvent.PLAYLIST_VIEWED, emptyMap())
-                _state.update { it.copy(queueSheetOpen = true) }
-            }
+            PlayerAction.OpenQueue -> _state.update { it.copy(queueSheetOpen = true) }
 
             PlayerAction.DismissQueue -> _state.update { it.copy(queueSheetOpen = false) }
         }
@@ -167,15 +149,6 @@ class PlayerViewModel(
                         _state.update { it.copy(playback = playback) }
 
                         val trackChanged = playback.currentTrack != previous.currentTrack
-
-                        if (trackChanged) {
-                            playback.currentTrack?.let { track ->
-                                analytics.trackEvent(
-                                    AnalyticsEvent.AUDIO_TRACK_CHANGED,
-                                    mapOf("chapter" to track.chapter, "verse" to track.verse),
-                                )
-                            }
-                        }
 
                         // The verse text is resolved from both the track and the audio variant, so
                         // switching variant alone also has to reload it.

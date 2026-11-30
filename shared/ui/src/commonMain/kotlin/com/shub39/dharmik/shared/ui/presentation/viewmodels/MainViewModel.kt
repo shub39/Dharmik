@@ -18,8 +18,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BillingHandler
 import com.shub39.dharmik.shared.core.domain.PreferencesRepo
 import com.shub39.dharmik.shared.core.domain.SubscriptionResult
@@ -40,17 +38,13 @@ import org.koin.core.annotation.Provided
 @KoinViewModel
 class MainViewModel(
     @Provided private val datastore: PreferencesRepo,
-    @Provided private val analytics: AnalyticsWrapper,
     @Provided private val billing: BillingHandler,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainState())
     val state =
         _state
             .asStateFlow()
-            .onStart {
-                analytics.trackEvent(AnalyticsEvent.APP_OPENED, emptyMap())
-                observeState()
-            }
+            .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     private fun observeState() =
@@ -72,7 +66,7 @@ class MainViewModel(
                 .onEach { isPlus -> applySubscription(isPlus) }
                 .launchIn(this)
 
-            checkSubscription(appStart = true)
+            checkSubscription()
         }
 
     /** Refreshes the subscription state, called after the paywall is dismissed. */
@@ -80,29 +74,16 @@ class MainViewModel(
         viewModelScope.launch { checkSubscription() }
     }
 
-    fun trackPaywallOpened() {
-        analytics.trackEvent(AnalyticsEvent.PAYWALL_OPENED, emptyMap())
-    }
-
-    private suspend fun checkSubscription(appStart: Boolean = false) {
+    private suspend fun checkSubscription() {
         when (billing.userResult()) {
-            SubscriptionResult.Subscribed -> {
-                applySubscription(isPlus = true, trackEvent = !appStart)
-            }
+            SubscriptionResult.Subscribed -> applySubscription(isPlus = true)
             is SubscriptionResult.Error,
             SubscriptionResult.NotSubscribed -> {}
         }
     }
 
-    /**
-     * Records [isPlus] as the active entitlement. Becoming subscribed while the app is open is
-     * reported as a purchase, unless the change comes from the initial fetch at app start.
-     */
-    private fun applySubscription(isPlus: Boolean, trackEvent: Boolean = true) {
-        if (trackEvent && isPlus && !_state.value.isUserSubscribed) {
-            analytics.trackEvent(AnalyticsEvent.PAYWALL_PURCHASED, emptyMap())
-        }
-
+    /** Records [isPlus] as the active entitlement. */
+    private fun applySubscription(isPlus: Boolean) {
         _state.update { it.copy(isUserSubscribed = isPlus) }
     }
 }

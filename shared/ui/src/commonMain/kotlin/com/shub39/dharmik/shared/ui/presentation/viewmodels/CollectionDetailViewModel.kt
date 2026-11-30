@@ -18,8 +18,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BgRepo
 import com.shub39.dharmik.shared.core.domain.BillingHandler
 import com.shub39.dharmik.shared.core.domain.Collections
@@ -57,7 +55,6 @@ class CollectionDetailViewModel(
     @Provided private val bgRepo: BgRepo,
     @Provided private val datastore: PreferencesRepo,
     @Provided private val billing: BillingHandler,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
     private val chapterCache = mutableMapOf<Long, List<GitaVerse>>()
@@ -69,10 +66,6 @@ class CollectionDetailViewModel(
             .asStateFlow()
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
-
-    init {
-        analytics.trackEvent(AnalyticsEvent.COLLECTION_VIEWED, mapOf("collection_id" to route.id))
-    }
 
     fun onAction(action: CollectionDetailAction) {
         when (action) {
@@ -89,13 +82,7 @@ class CollectionDetailViewModel(
             CollectionDetailAction.SaveNotes -> viewModelScope.launch { saveNotes() }
 
             is CollectionDetailAction.RemoveVerse ->
-                viewModelScope.launch {
-                    repo.removeVerse(action.verseCollectionId)
-                    analytics.trackEvent(
-                        AnalyticsEvent.VERSE_REMOVED_FROM_COLLECTION,
-                        mapOf("collection_id" to route.id),
-                    )
-                }
+                viewModelScope.launch { repo.removeVerse(action.verseCollectionId) }
 
             is CollectionDetailAction.RenameCollection ->
                 viewModelScope.launch {
@@ -103,10 +90,6 @@ class CollectionDetailViewModel(
                     if (name.isEmpty()) return@launch
 
                     repo.updateCollection(route.id, name, action.description)
-                    analytics.trackEvent(
-                        AnalyticsEvent.COLLECTION_UPDATED,
-                        mapOf("collection_id" to route.id),
-                    )
                 }
 
             CollectionDetailAction.RequestDelete -> _state.update { it.copy(confirmDelete = true) }
@@ -116,10 +99,6 @@ class CollectionDetailViewModel(
             CollectionDetailAction.ConfirmDelete ->
                 viewModelScope.launch {
                     repo.deleteCollection(route.id)
-                    analytics.trackEvent(
-                        AnalyticsEvent.COLLECTION_DELETED,
-                        mapOf("collection_id" to route.id),
-                    )
                     _state.update { it.copy(confirmDelete = false, isDeleted = true) }
                 }
         }
@@ -129,7 +108,6 @@ class CollectionDetailViewModel(
         val editor = _state.value.noteEditor ?: return
 
         repo.updateVerseNotes(editor.verseCollectionId, editor.notes)
-        analytics.trackEvent(AnalyticsEvent.VERSE_NOTE_UPDATED, mapOf("collection_id" to route.id))
 
         _state.update { it.copy(noteEditor = null) }
     }

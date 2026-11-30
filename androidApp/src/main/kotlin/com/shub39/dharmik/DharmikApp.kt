@@ -17,7 +17,6 @@
 package com.shub39.dharmik
 
 import android.app.Application
-import com.shub39.dharmik.analytics.AnalyticsInitializer
 import com.shub39.dharmik.billing.BillingInitializer
 import com.shub39.dharmik.di.DharmikModules
 import org.koin.android.ext.koin.androidContext
@@ -35,7 +34,5 @@ class DharmikApp : Application() {
             if (BuildConfig.DEBUG) androidLogger()
             androidContext(this@DharmikApp)
         }
-
-        AnalyticsInitializer().setup(this)
     }
 }

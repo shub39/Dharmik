@@ -58,7 +58,6 @@ fun Chapters(
     modifier: Modifier = Modifier,
     state: ChaptersState,
     currentSelected: Int?,
-    onAction: (ChaptersAction) -> Unit,
     onNavigateToVerses: (chapter: Long) -> Unit,
     onPlayChapter: (chapter: Long) -> Unit,
     onRequestPlay: (() -> Unit) -> Unit,
@@ -82,10 +81,7 @@ fun Chapters(
                     ListItem(
                         shapes = segmentedListItemShapes(index, state.chapters),
                         selected = index == currentSelected,
-                        onClick = {
-                            onAction(ChaptersAction.ChapterChange(chapter))
-                            onNavigateToVerses(chapter.toLong())
-                        },
+                        onClick = { onNavigateToVerses(chapter.toLong()) },
                         colors =
                             ListItemDefaults.colors(containerColor = colorScheme.surfaceContainer),
                         content = {
