@@ -24,8 +24,8 @@ plugins {
 }
 
 val appName = "Dharmik"
-val appVersionCode = 4310
-val appVersionName = "4.3.1"
+val appVersionCode = 4400
+val appVersionName = "4.4.0"
 
 val gitHash =
     providers
