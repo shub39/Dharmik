@@ -16,17 +16,48 @@
  */
 package com.shub39.dharmik.shared.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
+import androidx.compose.material3.FloatingToolbarExitDirection
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.motionScheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.zIndex
+import com.shub39.dharmik.shared.ui.util.LocalWindowSizeClass
+import com.shub39.dharmik.shared.ui.util.WindowSize.Companion.isWidthCompact
 import dharmik.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -53,24 +84,85 @@ private fun Route.isSelected(currentRoute: Route?): Boolean =
         else -> this == currentRoute
     }
 
+/**
+ * The floating navigation toolbar drawn on top of the page content. The selected destination always
+ * shows its label, and every destination does on windows that are not width compact.
+ */
 @Composable
 fun NavBar(modifier: Modifier = Modifier, currentRoute: Route?, onNavigate: (Route) -> Unit) {
     if (currentRoute?.isBaseRoute != true) return
 
-    NavigationBar(modifier = modifier) {
-        NAV_ITEMS.forEach { item ->
-            val selected = item.route.isSelected(currentRoute)
+    val cutoutInsets = WindowInsets.displayCutout.asPaddingValues()
+    val systemBarInsets = WindowInsets.systemBars.asPaddingValues()
+    val layoutDirection = LocalLayoutDirection.current
+    val isExpanded = !LocalWindowSizeClass.current.isWidthCompact()
 
-            NavigationBarItem(
-                selected = selected,
-                onClick = {
-                    if (selected) return@NavigationBarItem
-                    onNavigate(item.route)
-                },
-                icon = { Icon(imageVector = vectorResource(item.icon), contentDescription = null) },
-                label = { Text(text = stringResource(item.title)) },
-                alwaysShowLabel = false,
-            )
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(
+                    start = cutoutInsets.calculateStartPadding(layoutDirection),
+                    end = cutoutInsets.calculateEndPadding(layoutDirection),
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        HorizontalFloatingToolbar(
+            expanded = true,
+            scrollBehavior =
+                FloatingToolbarDefaults.exitAlwaysScrollBehavior(
+                    FloatingToolbarExitDirection.Bottom
+                ),
+            colors =
+                FloatingToolbarDefaults.vibrantFloatingToolbarColors(
+                    toolbarContainerColor = colorScheme.surfaceContainerHighest,
+                    toolbarContentColor = colorScheme.onSurface,
+                ),
+            modifier =
+                Modifier.padding(
+                        top = ScreenOffset,
+                        bottom = systemBarInsets.calculateBottomPadding() + ScreenOffset,
+                    )
+                    .zIndex(1f),
+        ) {
+            NAV_ITEMS.fastForEach { item ->
+                val selected = item.route.isSelected(currentRoute)
+                val title = stringResource(item.title)
+
+                ToggleButton(
+                    checked = selected,
+                    onCheckedChange = {
+                        if (selected) return@ToggleButton
+                        onNavigate(item.route)
+                    },
+                    colors =
+                        ToggleButtonDefaults.colors(
+                            containerColor = colorScheme.surfaceContainerHighest,
+                            contentColor = colorScheme.onSurface,
+                            checkedContainerColor = colorScheme.primary,
+                            checkedContentColor = colorScheme.onPrimary,
+                        ),
+                    shapes = ToggleButtonShapes(CircleShape, CircleShape, CircleShape),
+                    modifier = Modifier.height(56.dp).semantics { contentDescription = title },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(imageVector = vectorResource(item.icon), contentDescription = null)
+                        AnimatedVisibility(
+                            visible = selected || isExpanded,
+                            enter = expandHorizontally(motionScheme.defaultSpatialSpec()),
+                            exit = shrinkHorizontally(motionScheme.defaultSpatialSpec()),
+                        ) {
+                            Text(
+                                text = title,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Clip,
+                                modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

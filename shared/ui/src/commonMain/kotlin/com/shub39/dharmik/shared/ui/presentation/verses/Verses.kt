@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,9 +60,13 @@ import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.GitaVerse
 import com.shub39.dharmik.shared.core.domain.VerseCardState
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
 import com.shub39.dharmik.shared.ui.presentation.components.VerseCard
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.verses.components.CommentariesDisplay
 import com.shub39.dharmik.shared.ui.presentation.verses.components.TranslationsDisplay
 import com.shub39.dharmik.shared.ui.util.copyToClipboard
@@ -138,6 +141,8 @@ fun Verses(
                                 }
                         )
                     },
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     navigationIcon = {
                         // Hidden in the detail pane of a list-detail scene, which owns its own back
                         // affordance.
@@ -262,7 +267,7 @@ fun Verses(
                 val currentVerse = verses[index]
                 val scrollState = rememberLazyListState()
 
-                LazyColumn(
+                LazierColumn(
                     state = scrollState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding =
@@ -270,7 +275,9 @@ fun Verses(
                             start = 8.dp,
                             end = 8.dp,
                             top = padding.calculateTopPadding() + 16.dp,
-                            bottom = padding.calculateBottomPadding() + 60.dp,
+                            bottom =
+                                padding.calculateBottomPadding() +
+                                    LazierDefaults.pageBottomPadding(),
                         ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {

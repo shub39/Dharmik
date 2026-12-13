@@ -56,6 +56,15 @@ class MainViewModel(
                 }
                 .launchIn(this)
 
+            datastore
+                .getProgressiveBlur()
+                .onEach { pref ->
+                    _state.update {
+                        it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
+                    }
+                }
+                .launchIn(this)
+
             _state.update { it.copy(isFoss = billing.isFoss()) }
 
             // The entitlement can change while the app stays open (expiry, refund, or a purchase

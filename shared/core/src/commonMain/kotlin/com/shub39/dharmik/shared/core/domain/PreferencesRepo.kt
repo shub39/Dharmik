@@ -38,4 +38,8 @@ interface PreferencesRepo {
     fun getBulkAudioVersion(): Flow<String?>
 
     suspend fun setBulkAudioVersion(version: String?)
+
+    fun getProgressiveBlur(): Flow<Boolean>
+
+    suspend fun setProgressiveBlur(pref: Boolean)
 }

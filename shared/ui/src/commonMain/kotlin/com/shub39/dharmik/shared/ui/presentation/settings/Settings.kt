@@ -21,16 +21,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
@@ -41,6 +37,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -48,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,9 +56,14 @@ import com.shub39.dharmik.shared.ui.endItemShape
 import com.shub39.dharmik.shared.ui.leadingItemShape
 import com.shub39.dharmik.shared.ui.listItemColors
 import com.shub39.dharmik.shared.ui.middleItemShape
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
 import com.shub39.dharmik.shared.ui.presentation.components.SettingSlider
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
+import com.shub39.dharmik.shared.ui.progressiveBlurPossible
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
 import dharmik.shared.ui.generated.resources.*
@@ -106,32 +107,24 @@ fun Settings(
                             )
                         }
                     },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            scrolledContainerColor = colorScheme.surface
-                        ),
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->
-            LazyColumn(
+            LazierColumn(
                 state = listState,
                 contentPadding =
-                    PaddingValues(
-                        top = paddingValues.calculateTopPadding() + 16.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 60.dp,
-                        start =
-                            paddingValues.calculateStartPadding(LocalLayoutDirection.current) +
-                                8.dp,
-                        end = paddingValues.calculateEndPadding(LocalLayoutDirection.current) + 8.dp,
-                    ),
+                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // Dharmik Plus
                 item {
                     ListItem(
-                        colors = listItemColors(),
+                        modifier =
+                            Modifier.clip(detachedItemShape()).clickable { onNavigateToPaywall() },
                         leadingContent = {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.app_icon),
@@ -140,9 +133,8 @@ fun Settings(
                                 modifier = Modifier.size(24.dp),
                             )
                         },
-                        headlineContent = { Text(text = stringResource(Res.string.dharmik_plus)) },
-                        modifier =
-                            Modifier.clip(detachedItemShape()).clickable { onNavigateToPaywall() },
+                        colors = listItemColors(),
+                        content = { Text(text = stringResource(Res.string.dharmik_plus)) },
                     )
                 }
 
@@ -158,9 +150,7 @@ fun Settings(
                                         contentDescription = null,
                                     )
                                 },
-                                headlineContent = {
-                                    Text(text = stringResource(Res.string.verse_state))
-                                },
+                                content = { Text(text = stringResource(Res.string.verse_state)) },
                                 supportingContent = {
                                     Text(text = stringResource(Res.string.verse_state_desc))
                                 },
@@ -210,9 +200,7 @@ fun Settings(
                                         contentDescription = null,
                                     )
                                 },
-                                headlineContent = {
-                                    Text(text = stringResource(Res.string.app_theme))
-                                },
+                                content = { Text(text = stringResource(Res.string.app_theme)) },
                                 supportingContent = {
                                     Text(text = stringResource(Res.string.app_theme_desc))
                                 },
@@ -240,6 +228,37 @@ fun Settings(
                                     },
                                 )
                             }
+                        }
+
+                        // Progressive blur can only be drawn from Android 13 onwards
+                        if (progressiveBlurPossible()) {
+                            ListItem(
+                                colors = listItemColors(),
+                                leadingContent = {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.blur_on),
+                                        contentDescription = null,
+                                    )
+                                },
+                                content = {
+                                    Text(text = stringResource(Res.string.progressive_blur))
+                                },
+                                supportingContent = {
+                                    Text(
+                                        text = stringResource(Res.string.progressive_blur_desc),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                trailingContent = {
+                                    Switch(
+                                        checked = state.theme.isProgressiveBlurEnabled,
+                                        onCheckedChange = {
+                                            onAction(SettingsAction.ChangeProgressiveBlur(it))
+                                        },
+                                    )
+                                },
+                            )
                         }
 
                         Column(
@@ -277,12 +296,15 @@ fun Settings(
                                 Extracting -> {
                                     onAction(SettingsAction.OnCancelAudioDownload)
                                 }
+
                                 is Downloaded -> {
                                     onAction(SettingsAction.OnDeleteAudio)
                                 }
+
                                 is Downloading -> {
                                     onAction(SettingsAction.OnCancelAudioDownload)
                                 }
+
                                 else -> {
                                     onAction(SettingsAction.OnDownloadAudio)
                                 }
@@ -353,7 +375,7 @@ fun Settings(
                                     contentDescription = null,
                                 )
                             },
-                            headlineContent = { Text(text = "Dharmic Data") },
+                            content = { Text(text = "Dharmic Data") },
                             supportingContent = { Text(text = "by bhavyakhatri") },
                             modifier =
                                 Modifier.clip(leadingItemShape()).clickable {
@@ -376,7 +398,7 @@ fun Settings(
                                     contentDescription = null,
                                 )
                             },
-                            headlineContent = { Text(text = "Gita Supersite") },
+                            content = { Text(text = "Gita Supersite") },
                             supportingContent = { Text(text = "by IIT Kanpur") },
                             modifier =
                                 Modifier.clip(endItemShape()).clickable {
@@ -397,7 +419,7 @@ fun Settings(
                                     contentDescription = null,
                                 )
                             },
-                            headlineContent = { Text(text = stringResource(Res.string.about)) },
+                            content = { Text(text = stringResource(Res.string.about)) },
                             supportingContent = {
                                 Text(text = "Dharmik ${state.currentVersion ?: "x.x.x"}")
                             },
@@ -419,7 +441,7 @@ fun Settings(
                                     contentDescription = null,
                                 )
                             },
-                            headlineContent = { Text(text = stringResource(Res.string.changelog)) },
+                            content = { Text(text = stringResource(Res.string.changelog)) },
                             trailingContent = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_forward),

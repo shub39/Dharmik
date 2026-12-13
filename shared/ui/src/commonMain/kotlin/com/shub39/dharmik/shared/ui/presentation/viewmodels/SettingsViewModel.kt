@@ -57,6 +57,8 @@ class SettingsViewModel(
             when (action) {
                 is SettingsAction.OnSetAppTheme -> datastore.setAppTheme(action.appTheme)
 
+                is SettingsAction.ChangeProgressiveBlur -> datastore.setProgressiveBlur(action.pref)
+
                 is SettingsAction.OnSetVerseCardState -> datastore.setVerseCardState(action.state)
 
                 is SettingsAction.SetFontSize -> datastore.setFontSize(action.fontSize)
@@ -89,6 +91,15 @@ class SettingsViewModel(
                     .getAppTheme()
                     .onEach { theme ->
                         _state.update { it.copy(theme = it.theme.copy(appTheme = theme)) }
+                    }
+                    .launchIn(this)
+
+                datastore
+                    .getProgressiveBlur()
+                    .onEach { pref ->
+                        _state.update {
+                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
+                        }
                     }
                     .launchIn(this)
 

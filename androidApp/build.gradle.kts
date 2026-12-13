@@ -38,7 +38,7 @@ val gitHash =
 
 android {
     namespace = "com.shub39.dharmik"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.shub39.dharmik.online"
@@ -119,16 +119,7 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
-        optIn.add(
-            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi"
-        )
-    }
-}
+kotlin { compilerOptions { freeCompilerArgs.add("-Xcontext-sensitive-resolution") } }
 
 dependencies {
     implementation(projects.shared.core)

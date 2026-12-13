@@ -20,11 +20,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +29,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -60,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,7 +65,11 @@ import com.shub39.dharmik.shared.core.domain.VerseCardState.SANSKRIT
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
 import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionEditorDialog
 import com.shub39.dharmik.shared.ui.presentation.collections.components.NoteEditorDialog
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.removeExtraLineBreaks
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import com.shub39.dharmik.shared.ui.theme.getHindiFont
@@ -133,10 +132,8 @@ fun CollectionDetail(
                     title = {
                         Text(text = collection?.name.orEmpty(), fontFamily = getTitleFont())
                     },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            scrolledContainerColor = colorScheme.surface
-                        ),
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {
                         // Hidden in the detail pane of a list-detail scene, which owns its own
@@ -202,16 +199,9 @@ fun CollectionDetail(
                 )
             },
         ) { paddingValues ->
-            LazyColumn(
+            LazierColumn(
                 contentPadding =
-                    PaddingValues(
-                        top = paddingValues.calculateTopPadding() + 16.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 60.dp,
-                        start =
-                            paddingValues.calculateStartPadding(LocalLayoutDirection.current) +
-                                8.dp,
-                        end = paddingValues.calculateEndPadding(LocalLayoutDirection.current) + 8.dp,
-                    ),
+                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (!collection?.description.isNullOrBlank()) {

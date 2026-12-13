@@ -16,15 +16,10 @@
  */
 package com.shub39.dharmik.shared.ui.presentation.verses.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,30 +29,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.Translations
+import com.shub39.dharmik.shared.ui.presentation.components.ExpandableListItem
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import com.shub39.dharmik.shared.ui.theme.getHindiFont
 import dharmik.shared.ui.generated.resources.Res
-import dharmik.shared.ui.generated.resources.dropdown
-import dharmik.shared.ui.generated.resources.dropup
 import dharmik.shared.ui.generated.resources.translations
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TranslationsDisplay(translations: Translations, onCopy: (String) -> Unit) {
     var currentSelected by rememberSaveable { mutableStateOf("") }
 
-    val translationsMap =
+    val entries =
         mapOf(
-            "Sri Harikrishnadas Goenka" to translations.sriHarikrishnadasGoenka,
-            "Swami Ramsukhdas" to translations.swamiRamsukhdas,
-            "Swami Tejomayananda" to translations.swamiTejomayananda,
-            "Swami Adidevananda" to translations.swamiAdidevananda,
-            "Swami Gambirananda" to translations.swamiGambirananda,
-            "Swami Sivananda" to translations.swamiSivananda,
-            "Dr. S Sankaranarayan" to translations.drSSankaranarayan,
-            "Shri Purohit Swami" to translations.shriPurohitSwami,
-        )
+                "Sri Harikrishnadas Goenka" to translations.sriHarikrishnadasGoenka,
+                "Swami Ramsukhdas" to translations.swamiRamsukhdas,
+                "Swami Tejomayananda" to translations.swamiTejomayananda,
+                "Swami Adidevananda" to translations.swamiAdidevananda,
+                "Swami Gambirananda" to translations.swamiGambirananda,
+                "Swami Sivananda" to translations.swamiSivananda,
+                "Dr. S Sankaranarayan" to translations.drSSankaranarayan,
+                "Shri Purohit Swami" to translations.shriPurohitSwami,
+            )
+            .filterValues { it.isNotEmpty() }
+            .toList()
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
@@ -66,38 +61,25 @@ fun TranslationsDisplay(translations: Translations, onCopy: (String) -> Unit) {
             modifier = Modifier.padding(8.dp),
         )
 
-        translationsMap.toList().forEachIndexed { index, (key, value) ->
-            if (value.isNotEmpty()) {
-                val isExpanded = currentSelected == key
-                SegmentedListItem(
-                    checked = isExpanded,
-                    onCheckedChange = { currentSelected = if (isExpanded) "" else key },
-                    onLongClick =
-                        if (isExpanded) {
-                            { onCopy(value) }
-                        } else null,
-                    onLongClickLabel = "Copy",
-                    colors = ListItemDefaults.colors(containerColor = colorScheme.surfaceContainer),
-                    shapes = segmentedListItemShapes(index, translationsMap.size),
-                    content = { Text(text = key) },
-                    supportingContent = {
-                        AnimatedVisibility(isExpanded) {
-                            Text(text = value, fontFamily = getHindiFont())
-                        }
-                    },
-                    trailingContent = {
-                        Icon(
-                            painter =
-                                painterResource(
-                                    if (isExpanded) {
-                                        Res.drawable.dropup
-                                    } else {
-                                        Res.drawable.dropdown
-                                    }
-                                ),
-                            contentDescription = null,
-                        )
-                    },
+        entries.forEachIndexed { index, [key, value] ->
+            val isExpanded = currentSelected == key
+
+            ExpandableListItem(
+                title = key,
+                expanded = isExpanded,
+                onExpandedChange = { expanded -> currentSelected = if (expanded) key else "" },
+                shape = segmentedListItemShapes(index, entries.size).shape,
+                onLongClick =
+                    if (isExpanded) {
+                        { onCopy(value) }
+                    } else null,
+                onLongClickLabel = "Copy",
+            ) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = getHindiFont(),
                 )
             }
         }

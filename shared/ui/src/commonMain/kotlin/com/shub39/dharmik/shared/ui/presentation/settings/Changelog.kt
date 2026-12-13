@@ -17,11 +17,9 @@
 package com.shub39.dharmik.shared.ui.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -35,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.Changelog
@@ -45,6 +42,10 @@ import com.shub39.dharmik.shared.ui.endItemShape
 import com.shub39.dharmik.shared.ui.leadingItemShape
 import com.shub39.dharmik.shared.ui.listItemColors
 import com.shub39.dharmik.shared.ui.middleItemShape
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.theme.DharmikTheme
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
 import dharmik.shared.ui.generated.resources.Res
@@ -63,6 +64,8 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onBack: () ->
         topBar = {
             MediumFlexibleTopAppBar(
                 scrollBehavior = scrollBehavior,
+                modifier = Modifier.pageTopBarScrim(),
+                colors = transparentTopAppBarColors(),
                 title = {
                     Text(text = stringResource(Res.string.changelog), fontFamily = getTitleFont())
                 },
@@ -77,16 +80,10 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onBack: () ->
             )
         },
     ) { padding ->
-        LazyColumn(
+        LazierColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            contentPadding =
-                PaddingValues(
-                    top = padding.calculateTopPadding() + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 60.dp,
-                    start = padding.calculateLeftPadding(LocalLayoutDirection.current) + 16.dp,
-                    end = padding.calculateRightPadding(LocalLayoutDirection.current) + 16.dp,
-                ),
+            contentPadding = LazierDefaults.contentPaddingWith(padding),
         ) {
             changelog.forEach { versionEntry ->
                 item {
@@ -111,7 +108,7 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onBack: () ->
                     ListItem(
                         colors = listItemColors(),
                         modifier = Modifier.clip(shape),
-                        headlineContent = { Text(text = change) },
+                        content = { Text(text = change) },
                     )
                 }
 

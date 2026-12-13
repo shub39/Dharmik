@@ -38,6 +38,7 @@ import com.shub39.dharmik.shared.ui.presentation.chapters.Chapters
 import com.shub39.dharmik.shared.ui.presentation.collections.CollectionDetail as CollectionDetailScreen
 import com.shub39.dharmik.shared.ui.presentation.collections.Collections as CollectionsScreen
 import com.shub39.dharmik.shared.ui.presentation.collections.add.AddToCollection as AddToCollectionScreen
+import com.shub39.dharmik.shared.ui.presentation.components.LocalNavBarVisible
 import com.shub39.dharmik.shared.ui.presentation.home.Home
 import com.shub39.dharmik.shared.ui.presentation.player.Player as PlayerScreen
 import com.shub39.dharmik.shared.ui.presentation.settings.About as AboutScreen
@@ -87,7 +88,12 @@ fun DharmikNavDisplay(
         else stack.add(Paywall)
     }
 
-    CompositionLocalProvider(LocalWindowSizeClass provides windowSizeClass) {
+    CompositionLocalProvider(
+        LocalWindowSizeClass provides windowSizeClass,
+        // The navigation bar is only drawn on the top level destinations, so the page content only
+        // has to make room for it there.
+        LocalNavBarVisible provides (stack.backStack.lastOrNull()?.isBaseRoute == true),
+    ) {
         DharmikTheme(theme = state.theme) {
             SharedTransitionLayout(modifier = modifier.background(colorScheme.background)) {
                 val listDetailSceneStrategy =
