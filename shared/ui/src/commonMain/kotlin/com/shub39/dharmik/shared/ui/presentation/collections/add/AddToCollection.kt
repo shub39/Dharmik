@@ -20,17 +20,13 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -49,13 +45,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionEditorDialog
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
 import com.shub39.dharmik.shared.ui.presentation.components.VerseCard
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
 import dharmik.shared.ui.generated.resources.Res
@@ -98,6 +97,8 @@ fun AddToCollection(
                             fontFamily = getTitleFont(),
                         )
                     },
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     navigationIcon = {
                         FilledTonalIconButton(onClick = onBack) {
                             Icon(
@@ -109,18 +110,10 @@ fun AddToCollection(
                 )
             },
         ) { paddingValues ->
-            LazyColumn(
+            LazierColumn(
                 modifier = Modifier.fillMaxSize().animateContentSize(),
                 contentPadding =
-                    PaddingValues(
-                        top = paddingValues.calculateTopPadding() + 16.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 60.dp,
-                        start =
-                            paddingValues.calculateStartPadding(LocalLayoutDirection.current) +
-                                16.dp,
-                        end =
-                            paddingValues.calculateEndPadding(LocalLayoutDirection.current) + 16.dp,
-                    ),
+                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 state.verse?.let { verse ->

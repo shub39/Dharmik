@@ -14,9 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.dharmik.shared.ui.presentation.chapters
+package com.shub39.dharmik.shared.core.theme
 
-sealed interface ChaptersAction {
-    /** The user picked the chapter at [index]. */
-    data class ChapterChange(val index: Int) : ChaptersAction
-}
+/** Progressive blur cannot be rendered on the desktop target, so it starts disabled. */
+actual fun defaultProgressiveBlurEnabled(): Boolean = false

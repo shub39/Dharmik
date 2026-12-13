@@ -18,11 +18,7 @@ package com.shub39.dharmik.shared.ui.presentation.chapters
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -37,8 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.shub39.dharmik.shared.ui.presentation.components.LazierBlur
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import dharmik.shared.ui.generated.resources.Res
@@ -58,23 +56,17 @@ fun Chapters(
     modifier: Modifier = Modifier,
     state: ChaptersState,
     currentSelected: Int?,
-    onAction: (ChaptersAction) -> Unit,
     onNavigateToVerses: (chapter: Long) -> Unit,
     onPlayChapter: (chapter: Long) -> Unit,
     onRequestPlay: (() -> Unit) -> Unit,
 ) =
     PageFill(modifier = modifier.background(colorScheme.background)) {
         Scaffold(modifier = Modifier.widthIn(max = 700.dp)) { paddingValues ->
-            LazyColumn(
+            LazierColumn(
                 contentPadding =
-                    PaddingValues(
-                        top = paddingValues.calculateTopPadding() + 16.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 60.dp,
-                        start =
-                            paddingValues.calculateStartPadding(LocalLayoutDirection.current) +
-                                8.dp,
-                        end = paddingValues.calculateEndPadding(LocalLayoutDirection.current) + 8.dp,
-                    ),
+                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+                // No top bar to fade under, the list starts below the status bar instead.
+                blur = LazierBlur.None,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -82,10 +74,7 @@ fun Chapters(
                     ListItem(
                         shapes = segmentedListItemShapes(index, state.chapters),
                         selected = index == currentSelected,
-                        onClick = {
-                            onAction(ChaptersAction.ChapterChange(chapter))
-                            onNavigateToVerses(chapter.toLong())
-                        },
+                        onClick = { onNavigateToVerses(chapter.toLong()) },
                         colors =
                             ListItemDefaults.colors(containerColor = colorScheme.surfaceContainer),
                         content = {

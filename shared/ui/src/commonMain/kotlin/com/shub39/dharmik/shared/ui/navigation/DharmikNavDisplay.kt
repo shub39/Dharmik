@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
@@ -39,6 +38,7 @@ import com.shub39.dharmik.shared.ui.presentation.chapters.Chapters
 import com.shub39.dharmik.shared.ui.presentation.collections.CollectionDetail as CollectionDetailScreen
 import com.shub39.dharmik.shared.ui.presentation.collections.Collections as CollectionsScreen
 import com.shub39.dharmik.shared.ui.presentation.collections.add.AddToCollection as AddToCollectionScreen
+import com.shub39.dharmik.shared.ui.presentation.components.LocalNavBarVisible
 import com.shub39.dharmik.shared.ui.presentation.home.Home
 import com.shub39.dharmik.shared.ui.presentation.player.Player as PlayerScreen
 import com.shub39.dharmik.shared.ui.presentation.settings.About as AboutScreen
@@ -88,7 +88,12 @@ fun DharmikNavDisplay(
         else stack.add(Paywall)
     }
 
-    CompositionLocalProvider(LocalWindowSizeClass provides windowSizeClass) {
+    CompositionLocalProvider(
+        LocalWindowSizeClass provides windowSizeClass,
+        // The navigation bar is only drawn on the top level destinations, so the page content only
+        // has to make room for it there.
+        LocalNavBarVisible provides (stack.backStack.lastOrNull()?.isBaseRoute == true),
+    ) {
         DharmikTheme(theme = state.theme) {
             SharedTransitionLayout(modifier = modifier.background(colorScheme.background)) {
                 val listDetailSceneStrategy =
@@ -133,8 +138,6 @@ fun DharmikNavDisplay(
                             settingsScreens(stack)
 
                             entry<Paywall>(metadata = verticalTransitionMetadata()) {
-                                LaunchedEffect(Unit) { mainVM.trackPaywallOpened() }
-
                                 paywall(state.isUserSubscribed) {
                                     mainVM.updateSubscription()
                                     stack.removeLast()
@@ -227,7 +230,6 @@ private fun EntryProviderScope<Route>.chaptersScreens(
 
         Chapters(
             state = state,
-            onAction = viewModel::onAction,
             currentSelected = currentSelected?.chapter?.toInt()?.minus(1),
             onNavigateToVerses = { stack.add(Verses(chapter = it)) },
             onPlayChapter = { chapter -> requestPlay { stack.add(Player(chapter = chapter)) } },
@@ -290,16 +292,12 @@ private fun EntryProviderScope<Route>.settingsScreens(stack: TopLevelBackStack) 
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(Unit) { viewModel.trackAboutViewed() }
-
         AboutScreen(versionName = state.currentVersion ?: "1.0.0", onBack = { stack.removeLast() })
     }
 
     entry<Changelog>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-
-        LaunchedEffect(Unit) { viewModel.trackChangelogViewed() }
 
         ChangelogScreen(changelog = state.changelog, onBack = { stack.removeLast() })
     }

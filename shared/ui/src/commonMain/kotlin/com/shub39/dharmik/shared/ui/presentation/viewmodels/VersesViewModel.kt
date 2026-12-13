@@ -19,8 +19,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 import androidx.compose.foundation.pager.PagerState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BgRepo
 import com.shub39.dharmik.shared.core.domain.LongPair
 import com.shub39.dharmik.shared.core.domain.PlaybackController
@@ -59,7 +57,6 @@ class VersesViewModel(
     @Provided private val repo: BgRepo,
     @Provided private val datastore: PreferencesRepo,
     @Provided private val controller: PlaybackController,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
 
@@ -72,7 +69,6 @@ class VersesViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     init {
-        analytics.trackEvent(AnalyticsEvent.VERSES_VIEWED, mapOf("chapter" to route.chapter))
         viewModelScope.launch { loadRouteChapter() }
     }
 
@@ -82,16 +78,8 @@ class VersesViewModel(
                 is VersesAction.SetFave -> {
                     if (_state.value.favorites.contains(action.verse)) {
                         repo.deleteFave(action.verse)
-                        analytics.trackEvent(
-                            AnalyticsEvent.VERSE_UNFAVORITED,
-                            mapOf("chapter" to action.verse.chapter, "verse" to action.verse.verse),
-                        )
                     } else {
                         repo.setFave(action.verse)
-                        analytics.trackEvent(
-                            AnalyticsEvent.VERSE_FAVORITED,
-                            mapOf("chapter" to action.verse.chapter, "verse" to action.verse.verse),
-                        )
                     }
                 }
 
@@ -103,39 +91,20 @@ class VersesViewModel(
                     datastore.setVerseCardState(action.state)
                     controller.pause()
 
-                    analytics.trackEvent(
-                        AnalyticsEvent.VERSE_CARD_STATE_CHANGED,
-                        mapOf("state" to action.state.name),
-                    )
-
                     _state.update { it.copy(verseCardState = action.state) }
                 }
 
                 is VersesAction.SetAutoPlay -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.AUDIO_AUTOPLAY_CHANGED,
-                        mapOf("enabled" to action.autoPlay),
-                    )
                     _state.update { it.copy(autoPlay = action.autoPlay) }
 
                     // Applies to what is already playing too, without losing the position.
                     controller.setAutoAdvance(action.autoPlay)
                 }
 
-                VersesAction.Pause -> {
-                    controller.pause()
-                    analytics.trackEvent(
-                        AnalyticsEvent.AUDIO_PAUSED,
-                        verseProperties(_state.value.pagerState.currentPage),
-                    )
-                }
+                VersesAction.Pause -> controller.pause()
 
                 is VersesAction.ChangeVerse -> {
                     action.coroutineScope.launch {
-                        analytics.trackEvent(
-                            AnalyticsEvent.VERSE_CHANGED,
-                            mapOf("chapter" to route.chapter, "verse" to action.index + 1),
-                        )
                         _state.value.pagerState.animateScrollToPage(action.index)
 
                         // Saved for every page change, including the ones playback drives, so the
@@ -158,10 +127,7 @@ class VersesViewModel(
                     }
                 }
 
-                is VersesAction.Play -> {
-                    play(index = action.index)
-                    analytics.trackEvent(AnalyticsEvent.AUDIO_PLAYED, verseProperties(action.index))
-                }
+                is VersesAction.Play -> play(index = action.index)
             }
         }
     }
@@ -177,12 +143,6 @@ class VersesViewModel(
             startIndex = index,
             autoAdvance = state.autoPlay,
         )
-    }
-
-    /** Chapter and verse of the verse at [index], for analytics properties. */
-    private fun verseProperties(index: Int): Map<String, Any> {
-        val verse = _state.value.currentVerses.getOrNull(index)
-        return mapOf("chapter" to route.chapter, "verse" to (verse?.verse ?: 0L))
     }
 
     private suspend fun loadRouteChapter() {

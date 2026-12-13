@@ -14,8 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -26,8 +24,8 @@ plugins {
 }
 
 val appName = "Dharmik"
-val appVersionCode = 4310
-val appVersionName = "4.3.1"
+val appVersionCode = 4400
+val appVersionName = "4.4.0"
 
 val gitHash =
     providers
@@ -40,7 +38,7 @@ val gitHash =
 
 android {
     namespace = "com.shub39.dharmik"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.shub39.dharmik.online"
@@ -87,24 +85,7 @@ android {
     flavorDimensions += "version"
 
     productFlavors {
-        create("play") {
-            dimension = "version"
-
-            val localProperties = Properties()
-            val localFile = rootProject.file("local.properties")
-
-            if (localFile.exists()) localProperties.load(localFile.inputStream())
-
-            val postHogApiKey = localProperties.getProperty("POSTHOG_API_KEY") ?: ""
-            val postHogHost = localProperties.getProperty("POSTHOG_HOST") ?: ""
-
-            if (postHogHost.isBlank() || postHogApiKey.isBlank()) {
-                println("WARNING: POSTHOG_API_KEY and POSTHOG_HOST must be set in local.properties")
-            }
-
-            buildConfigField("String", "POSTHOG_API_KEY", "\"$postHogApiKey\"")
-            buildConfigField("String", "POSTHOG_HOST", "\"$postHogHost\"")
-        }
+        create("play") { dimension = "version" }
         create("foss") { dimension = "version" }
     }
 
@@ -138,24 +119,12 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
-        optIn.add(
-            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi"
-        )
-    }
-}
+kotlin { compilerOptions { freeCompilerArgs.add("-Xcontext-sensitive-resolution") } }
 
 dependencies {
     implementation(projects.shared.core)
     implementation(projects.shared.ui)
     implementation(projects.shared.logic)
-
-    // Analytics is only wired into the Play flavor. The FOSS flavor ships without the SDK.
-    "playImplementation"(libs.posthog.android)
 
     // Billing is only wired into the Play flavor. The FOSS flavor ships without the SDK.
     "playImplementation"(libs.purchases)

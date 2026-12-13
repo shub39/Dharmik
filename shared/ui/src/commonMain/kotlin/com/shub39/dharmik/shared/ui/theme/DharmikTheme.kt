@@ -18,22 +18,26 @@ package com.shub39.dharmik.shared.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.materialkolor.DynamicMaterialTheme
 import com.shub39.dharmik.shared.core.domain.AppTheme
+import com.shub39.dharmik.shared.ui.LocalProgressiveBlurEnabled
 
 @Composable
 fun DharmikTheme(theme: Theme = Theme(), content: @Composable () -> Unit) {
-    DynamicMaterialTheme(
-        isDark =
-            when (theme.appTheme) {
-                AppTheme.LIGHT -> false
-                AppTheme.DARK -> true
-                else -> isSystemInDarkTheme()
-            },
-        isAmoled = theme.withAmoled,
-        seedColor = theme.seedColor,
-        style = theme.paletteStyle,
-        typography = provideTypography(),
-        content = content,
-    )
+    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+        DynamicMaterialTheme(
+            isDark =
+                when (theme.appTheme) {
+                    AppTheme.LIGHT -> false
+                    AppTheme.DARK -> true
+                    else -> isSystemInDarkTheme()
+                },
+            isAmoled = theme.withAmoled,
+            seedColor = theme.seedColor,
+            style = theme.paletteStyle,
+            typography = provideTypography(),
+            content = content,
+        )
+    }
 }

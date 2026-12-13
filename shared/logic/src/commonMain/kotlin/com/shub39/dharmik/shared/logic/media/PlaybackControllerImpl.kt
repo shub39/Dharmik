@@ -16,8 +16,7 @@
  */
 package com.shub39.dharmik.shared.logic.media
 
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
+import com.shub39.dharmik.shared.core.DharmikLogger
 import com.shub39.dharmik.shared.core.domain.AudioRepository
 import com.shub39.dharmik.shared.core.domain.AudioTrack
 import com.shub39.dharmik.shared.core.domain.AudioVariant
@@ -33,6 +32,7 @@ import com.shub39.dharmik.shared.logic.data.GitaAudioUrls
 import dharmik.shared.logic.generated.resources.Res
 import dharmik.shared.logic.generated.resources.chapter_template
 import dharmik.shared.logic.generated.resources.verses_alt_template
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,7 +61,6 @@ class PlaybackControllerImpl(
     private val player: MediaPlayer,
     private val audioRepository: AudioRepository,
     private val store: AudioStore,
-    private val analytics: AnalyticsWrapper,
 ) : PlaybackController {
 
     // Application-scoped: lives as long as the singleton and is independent of any UI or service.
@@ -122,16 +121,6 @@ class PlaybackControllerImpl(
         _state.update { it.copy(playlist = playlist, variant = variant, autoAdvance = autoAdvance) }
 
         enqueue(playlist, variant, index, playWhenReady = true)
-
-        analytics.trackEvent(
-            AnalyticsEvent.PLAYLIST_STARTED,
-            mapOf(
-                "source" to playlist.source.key,
-                "size" to playlist.tracks.size,
-                "index" to index,
-                "auto_advance" to autoAdvance,
-            ),
-        )
     }
 
     override suspend fun playPause() {
@@ -200,8 +189,6 @@ class PlaybackControllerImpl(
 
         _state.update { it.copy(variant = variant) }
 
-        analytics.trackEvent(AnalyticsEvent.AUDIO_VARIANT_CHANGED, mapOf("variant" to variant.key))
-
         val playlist = state.playlist ?: return
         // Switching language restarts the current verse with the new track.
         requeue(playlist, variant, state, restart = true)
@@ -232,8 +219,12 @@ class PlaybackControllerImpl(
 
         val queue = tracks.map { it.toMediaTrack(playlist.source, variant) }
 
-        runCatching {
+        try {
             player.setQueue(queue, if (autoAdvance) index else 0, playWhenReady = playWhenReady)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            DharmikLogger.e(TAG, "Failed to set the playback queue", e)
         }
 
         _state.update { it.copy(isResolving = false) }
@@ -283,8 +274,14 @@ class PlaybackControllerImpl(
                     }
 
                     val uri =
-                        runCatching { audioRepository.resolve(track.chapter, track.verse, variant) }
-                            .getOrNull() ?: return@forEach
+                        try {
+                            audioRepository.resolve(track.chapter, track.verse, variant)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            DharmikLogger.e(TAG, "Failed to resolve the audio url", e)
+                            return@forEach
+                        }
                     val queueIndex = playlistIndex - offset
 
                     // Replacing the item that is playing would restart it.
@@ -292,7 +289,13 @@ class PlaybackControllerImpl(
                         return@forEach
                     }
 
-                    runCatching { player.replaceTrack(queueIndex, MediaSource.Url(uri)) }
+                    try {
+                        player.replaceTrack(queueIndex, MediaSource.Url(uri))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        DharmikLogger.e(TAG, "Failed to prefetch the next track", e)
+                    }
                 }
             }
     }
@@ -315,6 +318,7 @@ class PlaybackControllerImpl(
     }
 
     private companion object {
+        const val TAG = "PlaybackControllerImpl"
         const val RESTART_THRESHOLD_MILLIS = 3_000L
     }
 }

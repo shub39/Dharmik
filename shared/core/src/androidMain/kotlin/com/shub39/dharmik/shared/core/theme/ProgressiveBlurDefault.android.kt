@@ -14,11 +14,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.dharmik.analytics
+package com.shub39.dharmik.shared.core.theme
 
-import android.content.Context
+import android.os.Build
 
-/** Does nothing. Only compiled into the `foss` flavor, which has no analytics backend. */
-class AnalyticsInitializer {
-    fun setup(context: Context) {}
-}
+/**
+ * Progressive blur stays off on Android 16 (API 36) and lower, where it is expensive to render, and
+ * is enabled from Android 17 onwards.
+ */
+actual fun defaultProgressiveBlurEnabled(): Boolean =
+    Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA

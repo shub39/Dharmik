@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
@@ -53,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
@@ -61,6 +58,10 @@ import com.shub39.dharmik.shared.ui.detachedItemShape
 import com.shub39.dharmik.shared.ui.endItemShape
 import com.shub39.dharmik.shared.ui.leadingItemShape
 import com.shub39.dharmik.shared.ui.listItemColors
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.settings.components.LicenseBottomSheet
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
 import dharmik.shared.ui.generated.resources.Res
@@ -101,6 +102,8 @@ fun About(versionName: String, onBack: () -> Unit, modifier: Modifier = Modifier
         topBar = {
             MediumFlexibleTopAppBar(
                 scrollBehavior = scrollBehavior,
+                modifier = Modifier.pageTopBarScrim(),
+                colors = transparentTopAppBarColors(),
                 title = {
                     Text(text = stringResource(Res.string.about), fontFamily = getTitleFont())
                 },
@@ -115,16 +118,10 @@ fun About(versionName: String, onBack: () -> Unit, modifier: Modifier = Modifier
             )
         },
     ) { padding ->
-        LazyColumn(
+        LazierColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding =
-                PaddingValues(
-                    top = padding.calculateTopPadding() + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 60.dp,
-                    start = padding.calculateLeftPadding(LocalLayoutDirection.current) + 16.dp,
-                    end = padding.calculateRightPadding(LocalLayoutDirection.current) + 16.dp,
-                ),
+            contentPadding = LazierDefaults.contentPaddingWith(padding),
         ) {
             aboutApp(versionName = versionName, uriHandler = uriHandler)
             engagementLinks(uriHandler)
@@ -137,7 +134,7 @@ fun About(versionName: String, onBack: () -> Unit, modifier: Modifier = Modifier
                             contentDescription = null,
                         )
                     },
-                    headlineContent = { Text(text = stringResource(Res.string.license)) },
+                    content = { Text(text = stringResource(Res.string.license)) },
                     supportingContent = { Text(text = stringResource(Res.string.license_desc)) },
                     modifier =
                         Modifier.clip(detachedItemShape()).clickable {
@@ -167,7 +164,7 @@ private fun LazyListScope.engagementLinks(uriHandler: UriHandler) {
                         contentDescription = null,
                     )
                 },
-                headlineContent = { Text(text = stringResource(Res.string.bmc)) },
+                content = { Text(text = stringResource(Res.string.bmc)) },
                 supportingContent = { Text(text = stringResource(Res.string.bmc_desc)) },
                 modifier =
                     Modifier.clip(leadingItemShape()).clickable {
@@ -189,7 +186,7 @@ private fun LazyListScope.engagementLinks(uriHandler: UriHandler) {
                         contentDescription = null,
                     )
                 },
-                headlineContent = { Text(text = stringResource(Res.string.github_sponsors)) },
+                content = { Text(text = stringResource(Res.string.github_sponsors)) },
                 supportingContent = {
                     Text(text = stringResource(Res.string.github_sponsors_desc))
                 },

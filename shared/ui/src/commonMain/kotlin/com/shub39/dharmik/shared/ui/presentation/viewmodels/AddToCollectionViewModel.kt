@@ -18,8 +18,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BgRepo
 import com.shub39.dharmik.shared.core.domain.CollectionsRepo
 import com.shub39.dharmik.shared.core.domain.LongPair
@@ -55,7 +53,6 @@ class AddToCollectionViewModel(
     @Provided private val repo: CollectionsRepo,
     @Provided private val bgRepo: BgRepo,
     @Provided private val datastore: PreferencesRepo,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
 
@@ -123,7 +120,6 @@ class AddToCollectionViewModel(
         if (name.isEmpty()) return
 
         val id = repo.createCollection(name, editor.description)
-        analytics.trackEvent(AnalyticsEvent.COLLECTION_CREATED, mapOf("collection_id" to id))
 
         _state.update { it.copy(editor = null, selectedIds = it.selectedIds + id) }
     }
@@ -144,20 +140,8 @@ class AddToCollectionViewModel(
 
             if (existing == null) {
                 repo.addVerse(collectionId, current.chapter, current.verse, note)
-                analytics.trackEvent(
-                    AnalyticsEvent.VERSE_ADDED_TO_COLLECTION,
-                    mapOf(
-                        "chapter" to current.chapter,
-                        "verse" to current.verse,
-                        "collection_id" to collectionId,
-                    ),
-                )
             } else if (note.isNotEmpty() && existing.notes != note) {
                 repo.updateVerseNotes(existing.id, note)
-                analytics.trackEvent(
-                    AnalyticsEvent.VERSE_NOTE_UPDATED,
-                    mapOf("collection_id" to collectionId),
-                )
             }
         }
 

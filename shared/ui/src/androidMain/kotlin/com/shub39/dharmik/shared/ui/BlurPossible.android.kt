@@ -14,22 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.dharmik.shared.core.domain
+package com.shub39.dharmik.shared.ui
 
-import com.shub39.dharmik.shared.core.AnalyticsEvent
+import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 
-/**
- * Sink for analytics events.
- *
- * This is the only seam between the shared modules and an actual analytics backend: the
- * implementations live in the platform apps, so the shared code never depends on a tracking SDK.
- */
-interface AnalyticsWrapper {
-    /**
-     * Records [event] with optional [properties].
-     *
-     * Implementations must never throw: analytics is best-effort telemetry and must not be able to
-     * break a user flow.
-     */
-    fun trackEvent(event: AnalyticsEvent, properties: Map<String, Any>)
-}
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
+actual fun progressiveBlurPossible(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU

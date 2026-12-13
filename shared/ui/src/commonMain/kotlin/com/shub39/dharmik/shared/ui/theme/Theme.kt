@@ -19,6 +19,7 @@ package com.shub39.dharmik.shared.ui.theme
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.PaletteStyle
 import com.shub39.dharmik.shared.core.domain.AppTheme
+import com.shub39.dharmik.shared.core.theme.defaultProgressiveBlurEnabled
 
 data class Theme(
     val appTheme: AppTheme = AppTheme.SYSTEM,
@@ -26,4 +27,5 @@ data class Theme(
     val seedColor: Color = Color(0xFFFF7800),
     val paletteStyle: PaletteStyle = PaletteStyle.Content,
     val materialYou: Boolean = false,
+    val isProgressiveBlurEnabled: Boolean = defaultProgressiveBlurEnabled(),
 )

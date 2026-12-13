@@ -48,8 +48,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -63,8 +65,11 @@ import com.shub39.dharmik.shared.core.domain.PlaybackState
 import com.shub39.dharmik.shared.core.domain.PlaylistSource
 import com.shub39.dharmik.shared.core.domain.VerseCardState
 import com.shub39.dharmik.shared.core.media.MediaPlayerState
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.player.components.PlaylistBottomSheet
 import com.shub39.dharmik.shared.ui.theme.getHindiFont
 import com.shub39.dharmik.shared.ui.theme.getSanskritFont
@@ -120,10 +125,8 @@ fun Player(
             topBar = {
                 LargeFlexibleTopAppBar(
                     title = { Text(text = playerTitle(playback), fontFamily = getTitleFont()) },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            scrolledContainerColor = colorScheme.surface
-                        ),
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     scrollBehavior = scrollBehavior,
                     actions = {
                         FilledTonalIconButton(
@@ -187,7 +190,7 @@ fun Player(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(72.dp))
+                    Spacer(modifier = Modifier.height(LazierDefaults.pageBottomPadding()))
                 }
             }
         }
@@ -252,10 +255,18 @@ private fun SeekBar(playback: PlaybackState, onSeek: (Long) -> Unit) {
     val progress =
         if (duration > 0L) (playback.positionMillis.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
+    val sliderState = rememberSliderState(value = progress)
+
+    // Follow the playback position, unless the user is currently scrubbing the slider.
+    LaunchedEffect(progress) { if (!sliderState.isDragging) sliderState.value = progress }
+
     Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
-            value = progress,
-            onValueChange = { onSeek((it * duration).toLong()) },
+            state = sliderState,
+            onValueChange = {
+                sliderState.value = it
+                onSeek((it * duration).toLong())
+            },
             enabled = duration > 0L,
         )
 

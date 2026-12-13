@@ -13,6 +13,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:name="com.shub39.dharmik.DharmikApp"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.Dharmik">
         <activity
             android:exported="true"

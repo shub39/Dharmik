@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,13 +41,13 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,9 +60,13 @@ import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.GitaVerse
 import com.shub39.dharmik.shared.core.domain.VerseCardState
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
+import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
+import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
 import com.shub39.dharmik.shared.ui.presentation.components.VerseCard
+import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
+import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.verses.components.CommentariesDisplay
 import com.shub39.dharmik.shared.ui.presentation.verses.components.TranslationsDisplay
 import com.shub39.dharmik.shared.ui.util.copyToClipboard
@@ -103,13 +106,29 @@ fun Verses(
         val clipboardManager = LocalClipboard.current
         val coroutineScope = rememberCoroutineScope()
 
-        var sliderPosition by remember { mutableFloatStateOf(0f) }
         var menuExpanded by remember { mutableStateOf(false) }
+
+        val sliderSteps =
+            when {
+                verses.size > 100 -> (verses.size - 2) / 5
+                verses.size > 50 -> (verses.size - 2) / 3
+                else -> verses.size - 2
+            }.coerceAtLeast(0)
+
+        // The track has one notch per verse, so it is rebuilt when the verse count changes.
+        val sliderState =
+            remember(verses.size) {
+                SliderState(
+                    value = state.pagerState.currentPage.toFloat(),
+                    steps = sliderSteps,
+                    trackRange = 0f..verses.size.toFloat().minus(1),
+                )
+            }
 
         val playback = state.playback
 
         LaunchedEffect(state.pagerState.currentPage) {
-            sliderPosition = state.pagerState.currentPage.toFloat()
+            sliderState.value = state.pagerState.currentPage.toFloat()
             action(VersesAction.ChangeVerse(state.pagerState.currentPage, coroutineScope))
         }
 
@@ -138,6 +157,8 @@ fun Verses(
                                 }
                         )
                     },
+                    modifier = Modifier.pageTopBarScrim(),
+                    colors = transparentTopAppBarColors(),
                     navigationIcon = {
                         // Hidden in the detail pane of a list-detail scene, which owns its own back
                         // affordance.
@@ -216,15 +237,9 @@ fun Verses(
 
                         Slider(
                             modifier = Modifier.weight(1f),
-                            value = sliderPosition,
-                            steps =
-                                when {
-                                    verses.size > 100 -> (verses.size - 2) / 5
-                                    verses.size > 50 -> (verses.size - 2) / 3
-                                    else -> verses.size - 2
-                                }.coerceAtLeast(0),
-                            valueRange = 0f..verses.size.toFloat().minus(1),
+                            state = sliderState,
                             onValueChange = {
+                                sliderState.value = it
                                 action(VersesAction.ChangeVerse(it.toInt(), coroutineScope))
                             },
                         )
@@ -262,7 +277,7 @@ fun Verses(
                 val currentVerse = verses[index]
                 val scrollState = rememberLazyListState()
 
-                LazyColumn(
+                LazierColumn(
                     state = scrollState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding =
@@ -270,7 +285,9 @@ fun Verses(
                             start = 8.dp,
                             end = 8.dp,
                             top = padding.calculateTopPadding() + 16.dp,
-                            bottom = padding.calculateBottomPadding() + 60.dp,
+                            bottom =
+                                padding.calculateBottomPadding() +
+                                    LazierDefaults.pageBottomPadding(),
                         ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {

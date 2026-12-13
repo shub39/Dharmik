@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -42,6 +44,11 @@ fun SettingSlider(
     steps: Int = 0,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
 ) {
+    val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
+
+    // The value is owned by the caller, so follow it when it changes from elsewhere.
+    LaunchedEffect(value) { sliderState.value = value }
+
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
@@ -60,11 +67,12 @@ fun SettingSlider(
         Spacer(modifier = Modifier.height(4.dp))
 
         Slider(
-            value = value,
-            onValueChange = onValueChange,
+            state = sliderState,
+            onValueChange = {
+                sliderState.value = it
+                onValueChange(it)
+            },
             onValueChangeFinished = onValueChangeFinished,
-            steps = steps,
-            valueRange = valueRange,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
         )

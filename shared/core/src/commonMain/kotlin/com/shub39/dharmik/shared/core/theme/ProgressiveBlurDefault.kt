@@ -14,6 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.dharmik.shared.ui.presentation.home
+package com.shub39.dharmik.shared.core.theme
 
-sealed interface HomeAction {}
+/**
+ * Whether the progressive edge blur drawn behind the app chrome is enabled before the user has
+ * touched the preference.
+ */
+expect fun defaultProgressiveBlurEnabled(): Boolean

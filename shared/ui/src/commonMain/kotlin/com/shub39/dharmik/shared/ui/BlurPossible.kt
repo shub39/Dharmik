@@ -14,15 +14,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.dharmik.analytics
+package com.shub39.dharmik.shared.ui
 
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.shub39.dharmik.shared.core.theme.defaultProgressiveBlurEnabled
+
+/** whether this platform can render a progressive (gradient radius) blur at all */
+expect fun progressiveBlurPossible(): Boolean
 
 /**
- * Discards every event. Only compiled into the `foss` flavor, which ships without any analytics
- * dependency.
+ * Whether the progressive edge blur behind the app chrome is enabled. Provided by
+ * [com.shub39.dharmik.shared.ui.theme.DharmikTheme] from the user preference, so every page level
+ * scroll container picks it up without being told explicitly.
  */
-class AnalyticsImpl : AnalyticsWrapper {
-    override fun trackEvent(event: AnalyticsEvent, properties: Map<String, Any>) {}
-}
+val LocalProgressiveBlurEnabled = staticCompositionLocalOf { defaultProgressiveBlurEnabled() }

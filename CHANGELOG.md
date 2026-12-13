@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.0
+- Revamped UI with modern components
+- Miscellaneous Updates and Fixes
+
 ## 4.3.1
 - Fixed Miscellaneous Crashes
 

@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Steady in Action",
+    "description": "Verses on acting without clinging to the fruit of action.",
+    "verses": [
+      { "verse": "5.10" },
+      { "verse": "5.11" },
+      { "verse": "5.12" }
+    ]
+  },
+  {
+    "name": "The Restless Mind",
+    "description": "Verses on stilling the mind and returning to practice.",
+    "verses": [
+      { "verse": "12.13" },
+      { "verse": "12.14" },
+      { "verse": "12.15" },
+      { "verse": "12.16" }
+    ]
+  },
+  {
+    "name": "Who Am I?",
+    "description": "Verses on the self that neither slays nor is slain.",
+    "verses": [{ "verse": "11.1" }, { "verse": "11.2" }, { "verse": "11.3" }]
+  },
+  {
+    "name": "Knowing the Divine",
+    "description": "Verses on the qualities that bind the mind.",
+    "verses": [{ "verse": "14.1" }, { "verse": "14.2" }, { "verse": "14.3" }]
+  },
+  {
+    "name": "Surrender & Grace",
+    "description": "Verses on taking refuge and being freed from every sin.",
+    "verses": [
+      { "verse": "1.4", "notes": "The armies arrayed on the field of dharma." },
+      { "verse": "1.5" },
+      { "verse": "1.6" }
+    ]
+  }
+]

@@ -45,6 +45,13 @@ enum class WindowSize {
 
         fun WindowSizeClass.isCompact(): Boolean = getWindowSize() == COMPACT
 
+        /**
+         * Whether the window is too narrow for the navigation rail. Matches the breakpoint used by
+         * the responsive navigation scene, which shows the floating navigation bar below it.
+         */
+        fun WindowSizeClass.isWidthCompact(): Boolean =
+            !isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+
         fun WindowSizeClass.isMedium(): Boolean = getWindowSize() == MEDIUM
     }
 }

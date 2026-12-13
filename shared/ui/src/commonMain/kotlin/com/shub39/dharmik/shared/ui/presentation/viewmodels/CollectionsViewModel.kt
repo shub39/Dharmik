@@ -18,8 +18,6 @@ package com.shub39.dharmik.shared.ui.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.dharmik.shared.core.AnalyticsEvent
-import com.shub39.dharmik.shared.core.domain.AnalyticsWrapper
 import com.shub39.dharmik.shared.core.domain.BillingHandler
 import com.shub39.dharmik.shared.core.domain.CollectionsRepo
 import com.shub39.dharmik.shared.ui.presentation.collections.CollectionEditor
@@ -42,7 +40,6 @@ import org.koin.core.annotation.Provided
 class CollectionsViewModel(
     @Provided private val repo: CollectionsRepo,
     @Provided private val billing: BillingHandler,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
 
@@ -51,10 +48,7 @@ class CollectionsViewModel(
     val state =
         _state
             .asStateFlow()
-            .onStart {
-                analytics.trackEvent(AnalyticsEvent.COLLECTIONS_VIEWED, emptyMap())
-                observeState()
-            }
+            .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     fun onAction(action: CollectionsAction) {
@@ -93,14 +87,9 @@ class CollectionsViewModel(
         if (name.isEmpty()) return
 
         if (editor.id == null) {
-            val id = repo.createCollection(name, editor.description)
-            analytics.trackEvent(AnalyticsEvent.COLLECTION_CREATED, mapOf("collection_id" to id))
+            repo.createCollection(name, editor.description)
         } else {
             repo.updateCollection(editor.id, name, editor.description)
-            analytics.trackEvent(
-                AnalyticsEvent.COLLECTION_UPDATED,
-                mapOf("collection_id" to editor.id),
-            )
         }
 
         _state.update { it.copy(editor = null) }
