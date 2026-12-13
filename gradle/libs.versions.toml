@@ -26,6 +26,7 @@ room3 = "3.0.3"
 splashscreen = "1.2.0"
 spotless = "8.12.0"
 sqlite = "2.7.1"
+window-core = "1.5.1"
 
 [libraries]
 # Android
@@ -75,6 +76,7 @@ kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 purchases = { module = "com.revenuecat.purchases:purchases", version.ref = "purchases" }
 purchases-ui = { module = "com.revenuecat.purchases:purchases-ui", version.ref = "purchases" }
+androidx-window-core = { module = "androidx.window:window-core", version.ref = "window-core" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -48,8 +48,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -253,10 +255,18 @@ private fun SeekBar(playback: PlaybackState, onSeek: (Long) -> Unit) {
     val progress =
         if (duration > 0L) (playback.positionMillis.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
+    val sliderState = rememberSliderState(value = progress)
+
+    // Follow the playback position, unless the user is currently scrubbing the slider.
+    LaunchedEffect(progress) { if (!sliderState.isDragging) sliderState.value = progress }
+
     Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
-            value = progress,
-            onValueChange = { onSeek((it * duration).toLong()) },
+            state = sliderState,
+            onValueChange = {
+                sliderState.value = it
+                onSeek((it * duration).toLong())
+            },
             enabled = duration > 0L,
         )
 

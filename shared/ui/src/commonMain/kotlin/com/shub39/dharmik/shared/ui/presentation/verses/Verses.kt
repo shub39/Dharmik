@@ -41,13 +41,13 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -106,13 +106,29 @@ fun Verses(
         val clipboardManager = LocalClipboard.current
         val coroutineScope = rememberCoroutineScope()
 
-        var sliderPosition by remember { mutableFloatStateOf(0f) }
         var menuExpanded by remember { mutableStateOf(false) }
+
+        val sliderSteps =
+            when {
+                verses.size > 100 -> (verses.size - 2) / 5
+                verses.size > 50 -> (verses.size - 2) / 3
+                else -> verses.size - 2
+            }.coerceAtLeast(0)
+
+        // The track has one notch per verse, so it is rebuilt when the verse count changes.
+        val sliderState =
+            remember(verses.size) {
+                SliderState(
+                    value = state.pagerState.currentPage.toFloat(),
+                    steps = sliderSteps,
+                    trackRange = 0f..verses.size.toFloat().minus(1),
+                )
+            }
 
         val playback = state.playback
 
         LaunchedEffect(state.pagerState.currentPage) {
-            sliderPosition = state.pagerState.currentPage.toFloat()
+            sliderState.value = state.pagerState.currentPage.toFloat()
             action(VersesAction.ChangeVerse(state.pagerState.currentPage, coroutineScope))
         }
 
@@ -221,15 +237,9 @@ fun Verses(
 
                         Slider(
                             modifier = Modifier.weight(1f),
-                            value = sliderPosition,
-                            steps =
-                                when {
-                                    verses.size > 100 -> (verses.size - 2) / 5
-                                    verses.size > 50 -> (verses.size - 2) / 3
-                                    else -> verses.size - 2
-                                }.coerceAtLeast(0),
-                            valueRange = 0f..verses.size.toFloat().minus(1),
+                            state = sliderState,
                             onValueChange = {
+                                sliderState.value = it
                                 action(VersesAction.ChangeVerse(it.toInt(), coroutineScope))
                             },
                         )
