@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.4.1
+- Miscellaneous Performance Fixes
+
 ## 4.4.0
 - Revamped UI with modern components
 - Miscellaneous Updates and Fixes
