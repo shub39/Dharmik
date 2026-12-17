@@ -39,6 +39,7 @@ import com.shub39.dharmik.shared.ui.presentation.removeExtraLineBreaks
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -71,12 +72,16 @@ class PlayerViewModel(
     private val chapterCache = mutableMapOf<Long, List<GitaVerse>>()
 
     private val _state = MutableStateFlow(PlayerState())
+    private val _position = MutableStateFlow(0L)
 
     val state =
         _state
             .asStateFlow()
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+
+    /** Ticks ~10x/second, so it is kept out of [state] and only the seek bar collects it. */
+    val position: StateFlow<Long> = _position.asStateFlow()
 
     init {
         viewModelScope.launch { startFromRoute() }
@@ -146,7 +151,11 @@ class PlayerViewModel(
                     .onEach { playback ->
                         val previous = _state.value.playback
 
-                        _state.update { it.copy(playback = playback) }
+                        _position.value = playback.positionMillis
+
+                        if (playback.visibleChangeFrom(previous)) {
+                            _state.update { it.copy(playback = playback) }
+                        }
 
                         val trackChanged = playback.currentTrack != previous.currentTrack
 
@@ -200,6 +209,16 @@ class PlayerViewModel(
         return verses
     }
 }
+
+/** Whether anything the screen renders changed, ignoring the position tick. */
+private fun PlaybackState.visibleChangeFrom(other: PlaybackState): Boolean =
+    playlist !== other.playlist ||
+        index != other.index ||
+        playerState != other.playerState ||
+        durationMillis != other.durationMillis ||
+        variant != other.variant ||
+        autoAdvance != other.autoAdvance ||
+        isResolving != other.isResolving
 
 /** The verse card language that matches the audio variant that is playing. */
 private val AudioVariant.verseCardState: VerseCardState

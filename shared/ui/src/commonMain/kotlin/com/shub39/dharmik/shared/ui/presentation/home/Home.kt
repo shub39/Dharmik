@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -210,13 +211,18 @@ fun Home(
                                     containerColor = colorScheme.surfaceContainer
                                 ),
                             content = {
-                                Text(
-                                    text =
+                                val text =
+                                    remember(verse.chapter, verse.verse, state.verseCardState) {
                                         when (state.verseCardState) {
-                                            ENGLISH -> verse.translations.shriPurohitSwami
-                                            HINDI -> verse.translations.swamiTejomayananda
-                                            SANSKRIT -> verse.text
-                                        }.removeExtraLineBreaks(),
+                                                ENGLISH -> verse.translations.shriPurohitSwami
+                                                HINDI -> verse.translations.swamiTejomayananda
+                                                SANSKRIT -> verse.text
+                                            }
+                                            .removeExtraLineBreaks()
+                                    }
+
+                                Text(
+                                    text = text,
                                     fontFamily =
                                         when (state.verseCardState) {
                                             ENGLISH,

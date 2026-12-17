@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,23 +37,31 @@ import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.translations
 import org.jetbrains.compose.resources.stringResource
 
+private val TRANSLATION_SELECTORS: List<Pair<String, (Translations) -> String>> =
+    listOf(
+        "Sri Harikrishnadas Goenka" to { it: Translations -> it.sriHarikrishnadasGoenka },
+        "Swami Ramsukhdas" to { it: Translations -> it.swamiRamsukhdas },
+        "Swami Tejomayananda" to { it: Translations -> it.swamiTejomayananda },
+        "Swami Adidevananda" to { it: Translations -> it.swamiAdidevananda },
+        "Swami Gambirananda" to { it: Translations -> it.swamiGambirananda },
+        "Swami Sivananda" to { it: Translations -> it.swamiSivananda },
+        "Dr. S Sankaranarayan" to { it: Translations -> it.drSSankaranarayan },
+        "Shri Purohit Swami" to { it: Translations -> it.shriPurohitSwami },
+    )
+
+private fun Translations.visibleEntries(): List<Pair<String, String>> =
+    buildList(TRANSLATION_SELECTORS.size) {
+        TRANSLATION_SELECTORS.forEach { [name, text] ->
+            val value = text(this@visibleEntries)
+            if (value.isNotEmpty()) add(name to value)
+        }
+    }
+
 @Composable
 fun TranslationsDisplay(translations: Translations, onCopy: (String) -> Unit) {
     var currentSelected by rememberSaveable { mutableStateOf("") }
 
-    val entries =
-        mapOf(
-                "Sri Harikrishnadas Goenka" to translations.sriHarikrishnadasGoenka,
-                "Swami Ramsukhdas" to translations.swamiRamsukhdas,
-                "Swami Tejomayananda" to translations.swamiTejomayananda,
-                "Swami Adidevananda" to translations.swamiAdidevananda,
-                "Swami Gambirananda" to translations.swamiGambirananda,
-                "Swami Sivananda" to translations.swamiSivananda,
-                "Dr. S Sankaranarayan" to translations.drSSankaranarayan,
-                "Shri Purohit Swami" to translations.shriPurohitSwami,
-            )
-            .filterValues { it.isNotEmpty() }
-            .toList()
+    val entries = remember(translations) { translations.visibleEntries() }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(

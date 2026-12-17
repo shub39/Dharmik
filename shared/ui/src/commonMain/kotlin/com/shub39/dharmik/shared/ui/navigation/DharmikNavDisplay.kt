@@ -245,8 +245,12 @@ private fun EntryProviderScope<Route>.playerScreens(stack: TopLevelBackStack) {
         val viewModel = koinViewModel<PlayerViewModel> { parametersOf(route) }
         val state by viewModel.state.collectAsStateWithLifecycle()
 
+        // Handed over as a provider, so a position tick never recomposes this screen.
+        val position = viewModel.position.collectAsStateWithLifecycle()
+
         PlayerScreen(
             state = state,
+            positionProvider = { position.value },
             onAction = viewModel::onAction,
             onNavigateToPaywall = { stack.add(Paywall) },
         )

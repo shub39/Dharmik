@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,35 +37,45 @@ import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.commentaries
 import org.jetbrains.compose.resources.stringResource
 
+private val COMMENTARY_SELECTORS: List<Pair<String, (Commentaries) -> String?>> =
+    listOf(
+        "Swami Ramsukhdas" to { it: Commentaries -> it.swamiRamsukhdas },
+        "Sri Harikrishnadas Goenka" to { it: Commentaries -> it.sriHarikrishnadasGoenka },
+        "Sri Anandgiri" to { it: Commentaries -> it.sriAnandgiri },
+        "Sri Dhanpati" to { it: Commentaries -> it.sriDhanpati },
+        "Sri Madhavacharya" to { it: Commentaries -> it.sriMadhavacharya },
+        "Sri Neelkanth" to { it: Commentaries -> it.sriNeelkanth },
+        "Sri Ramanuja" to { it: Commentaries -> it.sriRamanuja },
+        "Sri Sridhara Swami" to { it: Commentaries -> it.sriSridharaSwami },
+        "Sri Vedantadeshikacharya Venkatanatha" to { it: Commentaries ->
+            it.sriVedantadeshikacharyaVenkatanatha
+        },
+        "Swami Chinmayananda" to { it: Commentaries -> it.swamiChinmayananda },
+        "Sri Abhinavgupta" to { it: Commentaries -> it.sriAbhinavgupta },
+        "Sri Jayatritha" to { it: Commentaries -> it.sriJayatritha },
+        "Sri Madhusudan Saraswati" to { it: Commentaries -> it.sriMadhusudanSaraswati },
+        "Sri Purushottamji" to { it: Commentaries -> it.sriPurushottamji },
+        "Sri Shankaracharya" to { it: Commentaries -> it.sriShankaracharya },
+        "Sri Vallabhacharya" to { it: Commentaries -> it.sriVallabhacharya },
+        "Swami Sivananda" to { it: Commentaries -> it.swamiSivananda },
+        "Swami Gambirananda" to { it: Commentaries -> it.swamiGambirananda },
+        "Dr. S Sankaranarayan" to { it: Commentaries -> it.drSSankaranarayan },
+        "Swami Adidevananda" to { it: Commentaries -> it.swamiAdidevananda },
+    )
+
+private fun Commentaries.visibleEntries(): List<Pair<String, String>> =
+    buildList(COMMENTARY_SELECTORS.size) {
+        COMMENTARY_SELECTORS.forEach { [name, text] ->
+            val value = text(this@visibleEntries)?.takeIf { it.isNotEmpty() }
+            if (value != null) add(name to value)
+        }
+    }
+
 @Composable
 fun CommentariesDisplay(commentaries: Commentaries, onCopy: (String) -> Unit) {
     var currentSelected by rememberSaveable { mutableStateOf("") }
 
-    val entries =
-        mapOf(
-                "Swami Ramsukhdas" to commentaries.swamiRamsukhdas,
-                "Sri Harikrishnadas Goenka" to commentaries.sriHarikrishnadasGoenka,
-                "Sri Anandgiri" to commentaries.sriAnandgiri,
-                "Sri Dhanpati" to commentaries.sriDhanpati,
-                "Sri Madhavacharya" to commentaries.sriMadhavacharya,
-                "Sri Neelkanth" to commentaries.sriNeelkanth,
-                "Sri Ramanuja" to commentaries.sriRamanuja,
-                "Sri Sridhara Swami" to commentaries.sriSridharaSwami,
-                "Sri Vedantadeshikacharya Venkatanatha" to
-                    commentaries.sriVedantadeshikacharyaVenkatanatha,
-                "Swami Chinmayananda" to commentaries.swamiChinmayananda,
-                "Sri Abhinavgupta" to commentaries.sriAbhinavgupta,
-                "Sri Jayatritha" to commentaries.sriJayatritha,
-                "Sri Madhusudan Saraswati" to commentaries.sriMadhusudanSaraswati,
-                "Sri Purushottamji" to commentaries.sriPurushottamji,
-                "Sri Shankaracharya" to commentaries.sriShankaracharya,
-                "Sri Vallabhacharya" to commentaries.sriVallabhacharya,
-                "Swami Sivananda" to commentaries.swamiSivananda,
-                "Swami Gambirananda" to commentaries.swamiGambirananda,
-                "Dr. S Sankaranarayan" to commentaries.drSSankaranarayan,
-                "Swami Adidevananda" to commentaries.swamiAdidevananda,
-            )
-            .mapNotNull { (name, text) -> text?.takeIf { it.isNotEmpty() }?.let { name to it } }
+    val entries = remember(commentaries) { commentaries.visibleEntries() }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(

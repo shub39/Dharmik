@@ -27,7 +27,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -46,8 +45,8 @@ fun SettingSlider(
 ) {
     val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
 
-    // The value is owned by the caller, so follow it when it changes from elsewhere.
-    LaunchedEffect(value) { sliderState.value = value }
+    // The caller's value arrives asynchronously, so the local copy is what the finger follows.
+    if (!sliderState.isDragging) sliderState.value = value
 
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

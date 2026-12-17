@@ -25,7 +25,14 @@ import com.shub39.dharmik.shared.ui.LocalProgressiveBlurEnabled
 
 @Composable
 fun DharmikTheme(theme: Theme = Theme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+    val fonts = rememberAppFonts()
+
+    CompositionLocalProvider(
+        LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled,
+        LocalSanskritFont provides fonts.sanskrit,
+        LocalHindiFont provides fonts.hindi,
+        LocalTitleFont provides fonts.title,
+    ) {
         DynamicMaterialTheme(
             isDark =
                 when (theme.appTheme) {
@@ -36,7 +43,7 @@ fun DharmikTheme(theme: Theme = Theme(), content: @Composable () -> Unit) {
             isAmoled = theme.withAmoled,
             seedColor = theme.seedColor,
             style = theme.paletteStyle,
-            typography = provideTypography(),
+            typography = provideTypography(fonts),
             content = content,
         )
     }

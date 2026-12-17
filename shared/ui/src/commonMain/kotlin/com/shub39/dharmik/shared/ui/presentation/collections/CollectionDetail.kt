@@ -227,13 +227,18 @@ fun CollectionDetail(
                                     containerColor = colorScheme.surfaceContainer
                                 ),
                             content = {
-                                Text(
-                                    text =
+                                val text =
+                                    remember(item.chapter, item.verse, state.verseCardState) {
                                         when (state.verseCardState) {
-                                            ENGLISH -> item.gitaVerse.translations.shriPurohitSwami
-                                            HINDI -> item.gitaVerse.translations.swamiTejomayananda
-                                            SANSKRIT -> item.gitaVerse.text
-                                        }.removeExtraLineBreaks(),
+                                                ENGLISH -> item.gitaVerse.translations.shriPurohitSwami
+                                                HINDI -> item.gitaVerse.translations.swamiTejomayananda
+                                                SANSKRIT -> item.gitaVerse.text
+                                            }
+                                            .removeExtraLineBreaks()
+                                    }
+
+                                Text(
+                                    text = text,
                                     fontFamily =
                                         when (state.verseCardState) {
                                             ENGLISH,

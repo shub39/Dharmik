@@ -70,6 +70,7 @@ import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBar
 import com.shub39.dharmik.shared.ui.presentation.verses.components.CommentariesDisplay
 import com.shub39.dharmik.shared.ui.presentation.verses.components.TranslationsDisplay
 import com.shub39.dharmik.shared.ui.util.copyToClipboard
+import kotlin.math.roundToInt
 import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.add_collection
 import dharmik.shared.ui.generated.resources.add_to_collection
@@ -238,9 +239,15 @@ fun Verses(
                         Slider(
                             modifier = Modifier.weight(1f),
                             state = sliderState,
-                            onValueChange = {
-                                sliderState.value = it
-                                action(VersesAction.ChangeVerse(it.toInt(), coroutineScope))
+                            onValueChange = { sliderState.value = it },
+                            onValueChangeFinished = {
+                                val target =
+                                    sliderState.value.roundToInt().coerceIn(0, verses.lastIndex)
+                                if (target != state.pagerState.currentPage) {
+                                    coroutineScope.launch {
+                                        state.pagerState.animateScrollToPage(target)
+                                    }
+                                }
                             },
                         )
 
@@ -292,12 +299,14 @@ fun Verses(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     item {
+                        val isFavorite = currentVerse.key in state.favoriteKeys
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             ToggleButton(
-                                checked = state.favorites.contains(currentVerse),
+                                checked = isFavorite,
                                 onCheckedChange = { action(VersesAction.SetFave(currentVerse)) },
                                 shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                                 modifier = Modifier.weight(1f),
@@ -305,7 +314,7 @@ fun Verses(
                                 Icon(
                                     painter =
                                         painterResource(
-                                            if (state.favorites.contains(currentVerse)) {
+                                            if (isFavorite) {
                                                 Res.drawable.favorite
                                             } else {
                                                 Res.drawable.favorite_border

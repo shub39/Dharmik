@@ -28,7 +28,8 @@ data class VersesState(
     val saveBookMarks: Boolean = true,
     /** Whether playback continues with the next verse when one finishes. */
     val autoPlay: Boolean = false,
-    val favorites: List<GitaVerse> = emptyList(),
+    /** Identity of the favourited verses, for a hash lookup instead of a [GitaVerse] list scan. */
+    val favoriteKeys: Set<Long> = emptySet(),
     /** The app-wide session this screen plays through. */
     val playback: PlaybackState = PlaybackState(),
     val verseCardState: VerseCardState = VerseCardState.SANSKRIT,
