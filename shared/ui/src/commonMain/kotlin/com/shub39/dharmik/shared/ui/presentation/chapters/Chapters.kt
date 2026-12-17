@@ -19,7 +19,6 @@ package com.shub39.dharmik.shared.ui.presentation.chapters
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -29,8 +28,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -70,7 +67,12 @@ fun Chapters(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                itemsIndexed((1..state.chapters).toList()) { index, chapter ->
+                items(
+                    count = state.chapters,
+                    key = { index -> index.toLong() },
+                    contentType = { "chapter" },
+                ) { index ->
+                    val chapter = index + 1
                     ListItem(
                         shapes = segmentedListItemShapes(index, state.chapters),
                         selected = index == currentSelected,

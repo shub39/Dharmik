@@ -274,7 +274,8 @@ private fun SeekBar(duration: Long, positionProvider: () -> Long, onSeek: (Long)
             enabled = length > 0L,
         )
 
-        val elapsed = if (sliderState.isDragging) (sliderState.value * length).toLong() else position
+        val elapsed =
+            if (sliderState.isDragging) (sliderState.value * length).toLong() else position
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),

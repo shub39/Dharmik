@@ -199,7 +199,11 @@ fun Home(
                         }
                     }
 
-                    itemsIndexed(state.favorites) { index, verse ->
+                    itemsIndexed(
+                        items = state.favorites,
+                        key = { _, verse -> verse.key },
+                        contentType = { _, _ -> "favorite" },
+                    ) { index, verse ->
                         SegmentedListItem(
                             onClick = {
                                 onNavigateToVerses(
@@ -214,11 +218,10 @@ fun Home(
                                 val text =
                                     remember(verse.chapter, verse.verse, state.verseCardState) {
                                         when (state.verseCardState) {
-                                                ENGLISH -> verse.translations.shriPurohitSwami
-                                                HINDI -> verse.translations.swamiTejomayananda
-                                                SANSKRIT -> verse.text
-                                            }
-                                            .removeExtraLineBreaks()
+                                            ENGLISH -> verse.translations.shriPurohitSwami
+                                            HINDI -> verse.translations.swamiTejomayananda
+                                            SANSKRIT -> verse.text
+                                        }.removeExtraLineBreaks()
                                     }
 
                                 Text(

@@ -61,11 +61,10 @@ fun VerseCard(
             val text =
                 remember(verse.chapter, verse.verse, state) {
                     when (state) {
-                            ENGLISH -> verse.translations.shriPurohitSwami
-                            HINDI -> verse.translations.swamiTejomayananda
-                            SANSKRIT -> verse.text
-                        }
-                        .removeExtraLineBreaks()
+                        ENGLISH -> verse.translations.shriPurohitSwami
+                        HINDI -> verse.translations.swamiTejomayananda
+                        SANSKRIT -> verse.text
+                    }.removeExtraLineBreaks()
                 }
 
             Text(

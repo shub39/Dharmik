@@ -75,8 +75,8 @@ fun ExpandableListItem(
     onLongClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val expansionState = remember { MutableTransitionState(false) }
-    expansionState.targetState = expanded
+    val expansionState = remember { MutableTransitionState(expanded) }
+    if (expansionState.targetState != expanded) expansionState.targetState = expanded
 
     Surface(
         modifier = modifier.fillMaxWidth(),
