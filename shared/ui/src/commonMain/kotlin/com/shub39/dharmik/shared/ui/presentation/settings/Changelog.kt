@@ -80,23 +80,23 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onBack: () ->
             )
         },
     ) { padding ->
+        val versionStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = getTitleFont())
+
         LazierColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             contentPadding = LazierDefaults.contentPaddingWith(padding),
         ) {
             changelog.forEach { versionEntry ->
-                item {
-                    Text(
-                        text = versionEntry.version,
-                        style =
-                            MaterialTheme.typography.headlineSmall.copy(fontFamily = getTitleFont()),
-                    )
-                }
+                item { Text(text = versionEntry.version, style = versionStyle) }
 
                 item { Spacer(modifier = Modifier.height(8.dp)) }
 
-                itemsIndexed(versionEntry.changes) { index, change ->
+                itemsIndexed(
+                    items = versionEntry.changes,
+                    key = { index, _ -> "${versionEntry.version}#$index" },
+                    contentType = { _, _ -> "change" },
+                ) { index, change ->
                     val shape =
                         when {
                             versionEntry.changes.size == 1 -> detachedItemShape()

@@ -51,7 +51,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -110,6 +109,8 @@ import org.jetbrains.compose.resources.stringResource
 fun Player(
     modifier: Modifier = Modifier,
     state: PlayerState,
+    /** Supplies the live playback position, read only inside the seek bar. */
+    positionProvider: () -> Long,
     onAction: (PlayerAction) -> Unit,
     onNavigateToPaywall: () -> Unit,
 ) =
@@ -175,7 +176,11 @@ fun Player(
                         labelProvider = { Text(text = it.label()) },
                     )
 
-                    SeekBar(playback = playback, onSeek = { onAction(PlayerAction.SeekTo(it)) })
+                    SeekBar(
+                        duration = playback.durationMillis,
+                        positionProvider = positionProvider,
+                        onSeek = { onAction(PlayerAction.SeekTo(it)) },
+                    )
 
                     Controls(
                         isPlaying = playback.isPlaying,
@@ -250,37 +255,39 @@ private fun NowPlayingCard(state: PlayerState) {
 }
 
 @Composable
-private fun SeekBar(playback: PlaybackState, onSeek: (Long) -> Unit) {
-    val duration = playback.durationMillis.coerceAtLeast(0L)
-    val progress =
-        if (duration > 0L) (playback.positionMillis.toFloat() / duration).coerceIn(0f, 1f) else 0f
+private fun SeekBar(duration: Long, positionProvider: () -> Long, onSeek: (Long) -> Unit) {
+    val length = duration.coerceAtLeast(0L)
+
+    val position = positionProvider()
+    val progress = if (length > 0L) (position.toFloat() / length).coerceIn(0f, 1f) else 0f
 
     val sliderState = rememberSliderState(value = progress)
 
-    // Follow the playback position, unless the user is currently scrubbing the slider.
-    LaunchedEffect(progress) { if (!sliderState.isDragging) sliderState.value = progress }
+    // Forward write, skipped while the user scrubs so the thumb stays under the finger.
+    if (!sliderState.isDragging) sliderState.value = progress
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
             state = sliderState,
-            onValueChange = {
-                sliderState.value = it
-                onSeek((it * duration).toLong())
-            },
-            enabled = duration > 0L,
+            onValueChange = { sliderState.value = it },
+            onValueChangeFinished = { onSeek((sliderState.value * length).toLong()) },
+            enabled = length > 0L,
         )
+
+        val elapsed =
+            if (sliderState.isDragging) (sliderState.value * length).toLong() else position
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = formatDuration(playback.positionMillis),
+                text = formatDuration(elapsed),
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
             )
             Text(
-                text = formatDuration(duration),
+                text = formatDuration(length),
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
             )

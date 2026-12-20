@@ -108,7 +108,7 @@ object SampleData {
             audioFiles = emptyList(),
             saveBookMarks = true,
             autoPlay = false,
-            favorites = frame.favoriteRefs.map { verse(it) },
+            favoriteKeys = frame.favoriteRefs.map { verse(it).key }.toSet(),
             playback = PlaybackState(),
             verseCardState = frame.verseCardState.toVerseCardState() ?: VerseCardState.ENGLISH,
             pagerState = pagerState,

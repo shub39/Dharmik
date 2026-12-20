@@ -24,8 +24,8 @@ plugins {
 }
 
 val appName = "Dharmik"
-val appVersionCode = 4400
-val appVersionName = "4.4.0"
+val appVersionCode = 4410
+val appVersionName = "4.4.1"
 
 val gitHash =
     providers
@@ -56,24 +56,18 @@ android {
     buildTypes {
         release {
             resValue("string", "app_name", appName)
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         create("beta") {
             resValue("string", "app_name", "$appName Beta")
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta$gitHash"
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         debug {

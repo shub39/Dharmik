@@ -29,7 +29,11 @@ data class GitaVerse(
     val text: String,
     val commentaries: Commentaries,
     val translations: Translations,
-)
+) {
+    /** Identity for set lookups and list keys. Outside `equals`, which walks every field. */
+    val key: Long
+        get() = chapter * 1000L + verse
+}
 
 @Serializable
 data class Commentaries(

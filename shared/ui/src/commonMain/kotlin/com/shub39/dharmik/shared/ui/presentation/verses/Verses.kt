@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ButtonGroupDefaults
@@ -52,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboard
@@ -84,6 +87,8 @@ import dharmik.shared.ui.generated.resources.favorite_border
 import dharmik.shared.ui.generated.resources.more
 import dharmik.shared.ui.generated.resources.pause
 import dharmik.shared.ui.generated.resources.play
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -107,29 +112,12 @@ fun Verses(
         val coroutineScope = rememberCoroutineScope()
 
         var menuExpanded by remember { mutableStateOf(false) }
-
-        val sliderSteps =
-            when {
-                verses.size > 100 -> (verses.size - 2) / 5
-                verses.size > 50 -> (verses.size - 2) / 3
-                else -> verses.size - 2
-            }.coerceAtLeast(0)
-
-        // The track has one notch per verse, so it is rebuilt when the verse count changes.
-        val sliderState =
-            remember(verses.size) {
-                SliderState(
-                    value = state.pagerState.currentPage.toFloat(),
-                    steps = sliderSteps,
-                    trackRange = 0f..verses.size.toFloat().minus(1),
-                )
-            }
-
         val playback = state.playback
 
-        LaunchedEffect(state.pagerState.currentPage) {
-            sliderState.value = state.pagerState.currentPage.toFloat()
-            action(VersesAction.ChangeVerse(state.pagerState.currentPage, coroutineScope))
+        // The page is observed instead of read, so paging does not recompose the reader.
+        LaunchedEffect(state.pagerState) {
+            snapshotFlow { state.pagerState.currentPage }
+                .collect { page -> action(VersesAction.ChangeVerse(page, coroutineScope)) }
         }
 
         // Playback drives the pager: when a queued verse starts playing, page to it.
@@ -201,10 +189,8 @@ fun Verses(
                                     },
                                     onClick = {
                                         menuExpanded = false
-                                        verses.getOrNull(state.pagerState.currentPage)?.let { verse
-                                            ->
-                                            onAddToCollection(verse)
-                                        }
+                                        verses.getOrNull(state.pagerState.currentPage)
+                                            ?.let { verse -> onAddToCollection(verse) }
                                     },
                                 )
                             }
@@ -216,51 +202,12 @@ fun Verses(
                 BottomAppBar(
                     modifier = Modifier.clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 ) {
-                    Row {
-                        FilledTonalIconButton(
-                            onClick = {
-                                action(
-                                    VersesAction.ChangeVerse(
-                                        state.pagerState.currentPage - 1,
-                                        coroutineScope,
-                                    )
-                                )
-                            },
-                            enabled = state.pagerState.currentPage > 0,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.arrow_back),
-                                contentDescription = "Previous",
-                            )
-                        }
-
-                        Slider(
-                            modifier = Modifier.weight(1f),
-                            state = sliderState,
-                            onValueChange = {
-                                sliderState.value = it
-                                action(VersesAction.ChangeVerse(it.toInt(), coroutineScope))
-                            },
-                        )
-
-                        FilledTonalIconButton(
-                            onClick = {
-                                action(
-                                    VersesAction.ChangeVerse(
-                                        state.pagerState.currentPage + 1,
-                                        coroutineScope,
-                                    )
-                                )
-                            },
-                            shapes = IconButtonDefaults.shapes(),
-                            enabled = state.pagerState.currentPage < verses.size - 1,
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.arrow_forward),
-                                contentDescription = "Next",
-                            )
-                        }
+                    VersePageBar(
+                        pagerState = state.pagerState,
+                        count = verses.size,
+                        coroutineScope = coroutineScope,
+                    ) { page ->
+                        action(VersesAction.ChangeVerse(page, coroutineScope))
                     }
                 }
             },
@@ -268,6 +215,7 @@ fun Verses(
             HorizontalPager(
                 state = state.pagerState,
                 modifier = Modifier.fillMaxSize(),
+                key = { index -> verses[index].key },
                 contentPadding =
                     PaddingValues(
                         start = padding.calculateLeftPadding(LocalLayoutDirection.current),
@@ -292,12 +240,14 @@ fun Verses(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     item {
+                        val isFavorite = currentVerse.key in state.favoriteKeys
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             ToggleButton(
-                                checked = state.favorites.contains(currentVerse),
+                                checked = isFavorite,
                                 onCheckedChange = { action(VersesAction.SetFave(currentVerse)) },
                                 shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                                 modifier = Modifier.weight(1f),
@@ -305,7 +255,7 @@ fun Verses(
                                 Icon(
                                     painter =
                                         painterResource(
-                                            if (state.favorites.contains(currentVerse)) {
+                                            if (isFavorite) {
                                                 Res.drawable.favorite
                                             } else {
                                                 Res.drawable.favorite_border
@@ -427,3 +377,66 @@ fun Verses(
             }
         }
     }
+
+/**
+ * The verse slider and its arrows. The page is read here rather than in [Verses], so paging does
+ * not recompose the reader.
+ */
+@Composable
+private fun RowScope.VersePageBar(
+    pagerState: PagerState,
+    count: Int,
+    coroutineScope: CoroutineScope,
+    onPageChange: (Int) -> Unit,
+) {
+    val steps =
+        when {
+            count > 100 -> (count - 2) / 5
+            count > 50 -> (count - 2) / 3
+            else -> count - 2
+        }.coerceAtLeast(0)
+
+    // The track has one notch per verse, so it is rebuilt when the verse count changes.
+    val sliderState =
+        remember(count) {
+            SliderState(
+                value = pagerState.currentPage.toFloat(),
+                steps = steps,
+                trackRange = 0f..(count - 1).toFloat(),
+            )
+        }
+
+    val currentPage = pagerState.currentPage
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { sliderState.value = it.toFloat() }
+    }
+
+    FilledTonalIconButton(
+        onClick = { onPageChange(currentPage - 1) },
+        enabled = currentPage > 0,
+        shapes = IconButtonDefaults.shapes(),
+    ) {
+        Icon(painter = painterResource(Res.drawable.arrow_back), contentDescription = "Previous")
+    }
+
+    Slider(
+        modifier = Modifier.weight(1f),
+        state = sliderState,
+        onValueChange = { sliderState.value = it },
+        onValueChangeFinished = {
+            val target = sliderState.value.roundToInt().coerceIn(0, count - 1)
+            if (target != pagerState.currentPage) {
+                coroutineScope.launch { pagerState.animateScrollToPage(target) }
+            }
+        },
+    )
+
+    FilledTonalIconButton(
+        onClick = { onPageChange(currentPage + 1) },
+        shapes = IconButtonDefaults.shapes(),
+        enabled = currentPage < count - 1,
+    ) {
+        Icon(painter = painterResource(Res.drawable.arrow_forward), contentDescription = "Next")
+    }
+}

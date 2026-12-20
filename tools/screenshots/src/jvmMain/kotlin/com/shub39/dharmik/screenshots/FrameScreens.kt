@@ -159,7 +159,12 @@ private fun FrameScreen(frame: FrameConfig) {
             )
 
         ScreenKind.PLAYER ->
-            Player(state = SampleData.player(frame), onAction = {}, onNavigateToPaywall = {})
+            Player(
+                state = SampleData.player(frame),
+                positionProvider = { frame.positionMillis },
+                onAction = {},
+                onNavigateToPaywall = {},
+            )
 
         ScreenKind.COLLECTIONS ->
             Collections(

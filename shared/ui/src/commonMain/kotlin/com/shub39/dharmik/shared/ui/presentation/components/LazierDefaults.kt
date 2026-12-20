@@ -62,6 +62,11 @@ val LocalNavBarVisible = staticCompositionLocalOf { true }
 object LazierDefaults {
     private val EdgeBlur: Dp = 24.dp
 
+    private val TopEdgeBlurSpec: BlurRadiusSpec =
+        BlurRadiusSpec.verticalGradient(
+            listOf(BlurStop(0f, EdgeBlur), BlurStop(0.13f, 0.dp), BlurStop(1f, 0.dp))
+        )
+
     /**
      * Bottom space taken by the floating navigation bar that overlays the page, or zero when the
      * navigation rail is used or the bar is hidden.
@@ -137,11 +142,7 @@ object LazierDefaults {
         if (!LocalProgressiveBlurEnabled.current) return null
 
         return when (edges) {
-            LazierBlur.Top ->
-                BlurRadiusSpec.verticalGradient(
-                    listOf(BlurStop(0f, EdgeBlur), BlurStop(0.13f, 0.dp), BlurStop(1f, 0.dp))
-                )
-
+            LazierBlur.Top -> TopEdgeBlurSpec
             LazierBlur.None -> null
         }
     }

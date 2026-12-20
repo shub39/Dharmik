@@ -144,9 +144,11 @@ fun Collections(
                     LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                itemsIndexed(items = state.collections, key = { _, collection -> collection.id }) {
-                    index,
-                    collection ->
+                itemsIndexed(
+                    items = state.collections,
+                    key = { _, collection -> collection.id },
+                    contentType = { _, _ -> "collection" },
+                ) { index, collection ->
                     SegmentedListItem(
                         onClick = { onNavigateToDetail(collection.id) },
                         selected = collection.id == currentSelected,

@@ -18,38 +18,74 @@ package com.shub39.dharmik.shared.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import dharmik.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.Font
 
-@Composable fun getSanskritFont() = FontFamily(Font(Res.font.sanskrit_font))
+/**
+ * The fonts of the app, resolved once by [DharmikTheme]. A `FontFamily` takes part in `TextStyle`
+ * equality, so a fresh instance per call site also defeats the text layout cache.
+ */
+data class AppFonts(
+    val body: FontFamily,
+    val sanskrit: FontFamily,
+    val hindi: FontFamily,
+    val title: FontFamily,
+)
 
-@Composable fun getHindiFont() = FontFamily(Font(Res.font.hindi_font))
+val LocalSanskritFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
 
-@Composable fun getTitleFont() = FontFamily(Font(Res.font.fraunces, weight = FontWeight.Black))
+val LocalHindiFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+
+val LocalTitleFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+
+@Composable fun getSanskritFont() = LocalSanskritFont.current
+
+@Composable fun getHindiFont() = LocalHindiFont.current
+
+@Composable fun getTitleFont() = LocalTitleFont.current
+
+/** Loads the fonts once; [Font] is memoised by the resources library, the wrappers are not. */
+@Composable
+fun rememberAppFonts(): AppFonts {
+    val body = Font(Res.font.google_sans_flex)
+    val sanskrit = Font(Res.font.sanskrit_font)
+    val hindi = Font(Res.font.hindi_font)
+    val title = Font(Res.font.fraunces, weight = FontWeight.Black)
+
+    return remember {
+        AppFonts(
+            body = FontFamily(body),
+            sanskrit = FontFamily(sanskrit),
+            hindi = FontFamily(hindi),
+            title = FontFamily(title),
+        )
+    }
+}
 
 private val TYPOGRAPHY = Typography()
 
 @Composable
-fun provideTypography(): Typography {
-    val selectedFont = FontFamily(Font(Res.font.google_sans_flex))
-
-    return Typography(
-        displayLarge = TYPOGRAPHY.displayLarge.copy(fontFamily = selectedFont),
-        displayMedium = TYPOGRAPHY.displayMedium.copy(fontFamily = selectedFont),
-        displaySmall = TYPOGRAPHY.displaySmall.copy(fontFamily = selectedFont),
-        headlineLarge = TYPOGRAPHY.headlineLarge.copy(fontFamily = selectedFont),
-        headlineMedium = TYPOGRAPHY.headlineMedium.copy(fontFamily = selectedFont),
-        headlineSmall = TYPOGRAPHY.headlineSmall.copy(fontFamily = selectedFont),
-        titleLarge = TYPOGRAPHY.titleLarge.copy(fontFamily = selectedFont),
-        titleMedium = TYPOGRAPHY.titleMedium.copy(fontFamily = selectedFont),
-        titleSmall = TYPOGRAPHY.titleSmall.copy(fontFamily = selectedFont),
-        bodyLarge = TYPOGRAPHY.bodyLarge.copy(fontFamily = selectedFont),
-        bodyMedium = TYPOGRAPHY.bodyMedium.copy(fontFamily = selectedFont),
-        bodySmall = TYPOGRAPHY.bodySmall.copy(fontFamily = selectedFont),
-        labelLarge = TYPOGRAPHY.labelLarge.copy(fontFamily = selectedFont),
-        labelMedium = TYPOGRAPHY.labelMedium.copy(fontFamily = selectedFont),
-        labelSmall = TYPOGRAPHY.labelSmall.copy(fontFamily = selectedFont),
-    )
-}
+fun provideTypography(fonts: AppFonts = rememberAppFonts()): Typography =
+    remember(fonts) {
+        Typography(
+            displayLarge = TYPOGRAPHY.displayLarge.copy(fontFamily = fonts.body),
+            displayMedium = TYPOGRAPHY.displayMedium.copy(fontFamily = fonts.body),
+            displaySmall = TYPOGRAPHY.displaySmall.copy(fontFamily = fonts.body),
+            headlineLarge = TYPOGRAPHY.headlineLarge.copy(fontFamily = fonts.body),
+            headlineMedium = TYPOGRAPHY.headlineMedium.copy(fontFamily = fonts.body),
+            headlineSmall = TYPOGRAPHY.headlineSmall.copy(fontFamily = fonts.body),
+            titleLarge = TYPOGRAPHY.titleLarge.copy(fontFamily = fonts.body),
+            titleMedium = TYPOGRAPHY.titleMedium.copy(fontFamily = fonts.body),
+            titleSmall = TYPOGRAPHY.titleSmall.copy(fontFamily = fonts.body),
+            bodyLarge = TYPOGRAPHY.bodyLarge.copy(fontFamily = fonts.body),
+            bodyMedium = TYPOGRAPHY.bodyMedium.copy(fontFamily = fonts.body),
+            bodySmall = TYPOGRAPHY.bodySmall.copy(fontFamily = fonts.body),
+            labelLarge = TYPOGRAPHY.labelLarge.copy(fontFamily = fonts.body),
+            labelMedium = TYPOGRAPHY.labelMedium.copy(fontFamily = fonts.body),
+            labelSmall = TYPOGRAPHY.labelSmall.copy(fontFamily = fonts.body),
+        )
+    }

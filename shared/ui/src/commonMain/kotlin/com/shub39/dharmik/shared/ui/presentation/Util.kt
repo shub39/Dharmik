@@ -16,6 +16,9 @@
  */
 package com.shub39.dharmik.shared.ui.presentation
 
+/** Parsed once: [Regex] compiles its pattern on construction, which must not happen per verse. */
+private val EXTRA_LINE_BREAKS = Regex("[\r\n]{2,}")
+
 fun String.removeExtraLineBreaks(): String {
-    return replace(Regex("[\r\n]{2,}"), "\n")
+    return replace(EXTRA_LINE_BREAKS, "\n")
 }

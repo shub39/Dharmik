@@ -76,7 +76,7 @@ class VersesViewModel(
         viewModelScope.launch {
             when (action) {
                 is VersesAction.SetFave -> {
-                    if (_state.value.favorites.contains(action.verse)) {
+                    if (action.verse.key in _state.value.favoriteKeys) {
                         repo.deleteFave(action.verse)
                     } else {
                         repo.setFave(action.verse)
@@ -166,7 +166,11 @@ class VersesViewModel(
             observeJob = launch {
                 repo
                     .getFavesFlow()
-                    .onEach { faves -> _state.update { it.copy(favorites = faves) } }
+                    .onEach { faves ->
+                        _state.update { state ->
+                            state.copy(favoriteKeys = faves.mapTo(HashSet(faves.size)) { it.key })
+                        }
+                    }
                     .launchIn(this)
 
                 datastore
@@ -182,7 +186,15 @@ class VersesViewModel(
                     .launchIn(this)
 
                 controller.state
-                    .onEach { playback -> _state.update { it.copy(playback = playback) } }
+                    .onEach { playback ->
+                        // The reader only renders the track and whether audio is running.
+                        val previous = _state.value.playback
+                        val visible =
+                            playback.currentTrack != previous.currentTrack ||
+                                playback.isPlaying != previous.isPlaying
+
+                        if (visible) _state.update { it.copy(playback = playback) }
+                    }
                     .launchIn(this)
             }
         }

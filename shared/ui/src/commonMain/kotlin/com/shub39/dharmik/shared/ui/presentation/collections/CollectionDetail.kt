@@ -217,8 +217,11 @@ fun CollectionDetail(
                 if (state.verses.isEmpty()) {
                     item { VersesEmpty() }
                 } else {
-                    itemsIndexed(items = state.verses, key = { _, item -> item.id }) { index, item
-                        ->
+                    itemsIndexed(
+                        items = state.verses,
+                        key = { _, item -> item.id },
+                        contentType = { _, _ -> "verse" },
+                    ) { index, item ->
                         SegmentedListItem(
                             onClick = { onNavigateToVerses(item.chapter, item.verse) },
                             shapes = segmentedListItemShapes(index, state.verses.size),
@@ -227,13 +230,17 @@ fun CollectionDetail(
                                     containerColor = colorScheme.surfaceContainer
                                 ),
                             content = {
-                                Text(
-                                    text =
+                                val text =
+                                    remember(item.chapter, item.verse, state.verseCardState) {
                                         when (state.verseCardState) {
                                             ENGLISH -> item.gitaVerse.translations.shriPurohitSwami
                                             HINDI -> item.gitaVerse.translations.swamiTejomayananda
                                             SANSKRIT -> item.gitaVerse.text
-                                        }.removeExtraLineBreaks(),
+                                        }.removeExtraLineBreaks()
+                                    }
+
+                                Text(
+                                    text = text,
                                     fontFamily =
                                         when (state.verseCardState) {
                                             ENGLISH,

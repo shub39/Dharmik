@@ -150,9 +150,11 @@ fun AddToCollection(
                     )
                 }
 
-                itemsIndexed(items = state.collections, key = { _, collection -> collection.id }) {
-                    index,
-                    collection ->
+                itemsIndexed(
+                    items = state.collections,
+                    key = { _, collection -> collection.id },
+                    contentType = { _, _ -> "collection" },
+                ) { index, collection ->
                     val checked = collection.id in state.selectedIds
 
                     SegmentedListItem(

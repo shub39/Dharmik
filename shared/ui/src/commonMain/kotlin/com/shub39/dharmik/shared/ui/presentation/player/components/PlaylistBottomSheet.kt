@@ -70,7 +70,11 @@ fun PlaylistBottomSheet(
                 contentPadding = PaddingValues(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                itemsIndexed(items = playlist.tracks, key = { index, _ -> index }) { index, track ->
+                itemsIndexed(
+                    items = playlist.tracks,
+                    key = { _, track -> track.chapter * 1000L + track.verse },
+                    contentType = { _, _ -> "track" },
+                ) { index, track ->
                     SegmentedListItem(
                         onClick = { onSelect(index) },
                         selected = index == playback.index,
