@@ -1,6 +1,6 @@
-# Contributing to Momentum
+# Contributing to Dharmik
 
-Thank you for your interest in contributing to Momentum! appreciate your support.
+Thank you for your interest in contributing to Dharmik! appreciate your support.
 
 ## How to Contribute
 1. **Fork the Repository:** Fork the repository to your own GitHub account.
