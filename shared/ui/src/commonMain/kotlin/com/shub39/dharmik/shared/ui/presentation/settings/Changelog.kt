@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -42,8 +43,7 @@ import com.shub39.dharmik.shared.ui.endItemShape
 import com.shub39.dharmik.shared.ui.leadingItemShape
 import com.shub39.dharmik.shared.ui.listItemColors
 import com.shub39.dharmik.shared.ui.middleItemShape
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.theme.DharmikTheme
@@ -82,10 +82,10 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onBack: () ->
     ) { padding ->
         val versionStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = getTitleFont())
 
-        LazierColumn(
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            contentPadding = LazierDefaults.contentPaddingWith(padding),
+            contentPadding = pageContentPadding(padding),
         ) {
             changelog.forEach { versionEntry ->
                 item { Text(text = versionEntry.version, style = versionStyle) }

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,9 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionEditorDialog
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageBottomPadding
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
@@ -92,7 +92,10 @@ fun Collections(
     onRequestWrite: (() -> Unit) -> Unit,
     onRequestPlay: (() -> Unit) -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
         Scaffold(
@@ -131,17 +134,12 @@ fun Collections(
                     modifier =
                         Modifier.fillMaxSize()
                             .padding(paddingValues)
-                            .padding(
-                                start = 24.dp,
-                                end = 24.dp,
-                                bottom = LazierDefaults.pageBottomPadding(),
-                            ),
+                            .padding(start = 24.dp, end = 24.dp, bottom = pageBottomPadding()),
                 )
                 return@Scaffold
             }
-            LazierColumn(
-                contentPadding =
-                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+            LazyColumn(
+                contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 itemsIndexed(

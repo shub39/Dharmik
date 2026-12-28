@@ -18,8 +18,10 @@ package com.shub39.dharmik.shared.ui.presentation.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -33,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.settings.components.AboutSection
@@ -58,7 +58,10 @@ fun Settings(
     onNavigateToPaywall: () -> Unit,
     onNavigateBack: () -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
         val listState = rememberLazyListState()
 
@@ -89,10 +92,9 @@ fun Settings(
                 )
             },
         ) { paddingValues ->
-            LazierColumn(
+            LazyColumn(
                 state = listState,
-                contentPadding =
-                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+                contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

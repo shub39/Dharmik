@@ -35,7 +35,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
-import com.shub39.dharmik.shared.ui.util.WindowSize.Companion.isCompact
+import com.shub39.dharmik.shared.ui.util.isCompact
 
 /** A [Scene] that displays a list and a detail [NavEntry] side-by-side in a 40/60 split. */
 data class ListDetailScene<T : Any>(

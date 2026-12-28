@@ -72,13 +72,3 @@ class NoOpMediaPlayer : MediaPlayer {
 
     override fun release() = Unit
 }
-
-/**
- * Common [MediaPlayerFactory] that always yields a [NoOpMediaPlayer].
- *
- * Kept in `:shared:core` so the module is self-contained without any `expect`/`actual` media
- * factory or platform media dependency.
- */
-class NoOpMediaPlayerFactory : MediaPlayerFactory {
-    override fun create(): MediaPlayer = NoOpMediaPlayer()
-}

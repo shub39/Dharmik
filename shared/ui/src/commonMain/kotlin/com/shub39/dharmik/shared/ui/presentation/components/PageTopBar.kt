@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.Color
  * paints over the gradient.
  */
 @Composable
-fun pageTopBarGradient(): Brush {
+private fun pageTopBarGradient(): Brush {
     val background = colorScheme.background
 
     return Brush.verticalGradient(

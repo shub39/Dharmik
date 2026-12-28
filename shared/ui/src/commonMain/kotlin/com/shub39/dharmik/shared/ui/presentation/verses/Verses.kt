@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboard
@@ -53,8 +54,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.GitaVerse
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageBottomPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.verses.components.VersePage
@@ -81,10 +81,13 @@ fun Verses(
     onBack: () -> Unit,
     onAddToCollection: (GitaVerse) -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val verses = state.currentVerses
 
-        if (verses.isEmpty()) return@PageFill
+        if (verses.isEmpty()) return@Box
 
         val clipboardManager = LocalClipboard.current
         val coroutineScope = rememberCoroutineScope()
@@ -209,9 +212,7 @@ fun Verses(
                             start = 8.dp,
                             end = 8.dp,
                             top = padding.calculateTopPadding() + 16.dp,
-                            bottom =
-                                padding.calculateBottomPadding() +
-                                    LazierDefaults.pageBottomPadding(),
+                            bottom = padding.calculateBottomPadding() + pageBottomPadding(),
                         ),
                     onAction = action,
                     onCopy = { text ->

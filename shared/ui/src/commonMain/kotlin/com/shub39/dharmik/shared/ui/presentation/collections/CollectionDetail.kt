@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
@@ -47,9 +49,7 @@ import com.shub39.dharmik.shared.ui.presentation.collections.components.Collecti
 import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionEditorDialog
 import com.shub39.dharmik.shared.ui.presentation.collections.components.NoteEditorDialog
 import com.shub39.dharmik.shared.ui.presentation.collections.components.collectionVerseItems
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
@@ -83,7 +83,10 @@ fun CollectionDetail(
     onBack: () -> Unit,
     onRequestWrite: (() -> Unit) -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val collection = state.collection
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -169,9 +172,8 @@ fun CollectionDetail(
                 )
             },
         ) { paddingValues ->
-            LazierColumn(
-                contentPadding =
-                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+            LazyColumn(
+                contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (!collection?.description.isNullOrBlank()) {

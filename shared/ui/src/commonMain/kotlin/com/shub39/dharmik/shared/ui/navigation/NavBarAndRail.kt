@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.zIndex
 import com.shub39.dharmik.shared.ui.util.LocalWindowSizeClass
-import com.shub39.dharmik.shared.ui.util.WindowSize.Companion.isWidthCompact
+import com.shub39.dharmik.shared.ui.util.isWidthCompact
 import dharmik.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
