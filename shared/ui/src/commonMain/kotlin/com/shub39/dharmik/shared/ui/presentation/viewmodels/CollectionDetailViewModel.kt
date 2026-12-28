@@ -112,7 +112,7 @@ class CollectionDetailViewModel(
         _state.update { it.copy(noteEditor = null) }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -143,6 +143,7 @@ class CollectionDetailViewModel(
                     .launchIn(this)
             }
         }
+    }
 
     /** Entries whose chapter or verse cannot be resolved are skipped instead of failing. */
     private suspend fun resolveVerses(collection: Collections?): List<CollectionVerseItem> {

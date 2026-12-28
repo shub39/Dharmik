@@ -30,6 +30,7 @@ interface CollectionsRepo {
     fun getCollectionFlow(id: Long): Flow<Collections?>
 
     /** Creates a collection and returns its id. */
+    @IgnorableReturnValue
     suspend fun createCollection(name: String, description: String = ""): Long
 
     suspend fun updateCollection(id: Long, name: String, description: String)
@@ -37,8 +38,7 @@ interface CollectionsRepo {
     suspend fun deleteCollection(id: Long)
 
     /** Adds [verse] of [chapter] to [collectionId] and returns the new entry's id. */
-    suspend fun addVerse(collectionId: Long, chapter: Long, verse: Long, notes: String = ""): Long
-
+    suspend fun addVerse(collectionId: Long, chapter: Long, verse: Long, notes: String = "")
     suspend fun updateVerseNotes(verseCollectionId: Long, notes: String)
 
     suspend fun removeVerse(verseCollectionId: Long)

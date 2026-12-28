@@ -47,7 +47,7 @@ class MainViewModel(
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             datastore
                 .getAppTheme()
@@ -77,6 +77,7 @@ class MainViewModel(
 
             checkSubscription()
         }
+    }
 
     /** Refreshes the subscription state, called after the paywall is dismissed. */
     fun updateSubscription() {

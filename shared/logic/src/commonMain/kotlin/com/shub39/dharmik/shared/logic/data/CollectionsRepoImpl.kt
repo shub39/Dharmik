@@ -56,8 +56,8 @@ class CollectionsRepoImpl(private val dao: CollectionsDao) : CollectionsRepo {
         chapter: Long,
         verse: Long,
         notes: String,
-    ): Long {
-        return dao.insertVerse(
+    ) {
+        dao.insertVerse(
             VerseCollectionEntity(
                 collectionId = collectionId,
                 position = dao.maxVersePosition(collectionId) + 1,

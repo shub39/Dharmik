@@ -160,7 +160,7 @@ class VersesViewModel(
         }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -191,11 +191,12 @@ class VersesViewModel(
                         val previous = _state.value.playback
                         val visible =
                             playback.currentTrack != previous.currentTrack ||
-                                playback.isPlaying != previous.isPlaying
+                                    playback.isPlaying != previous.isPlaying
 
                         if (visible) _state.update { it.copy(playback = playback) }
                     }
                     .launchIn(this)
             }
         }
+    }
 }

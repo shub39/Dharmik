@@ -52,7 +52,7 @@ class SettingsViewModel(
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
-    fun onAction(action: SettingsAction) =
+    fun onAction(action: SettingsAction) {
         viewModelScope.launch {
             when (action) {
                 is SettingsAction.OnSetAppTheme -> datastore.setAppTheme(action.appTheme)
@@ -70,8 +70,9 @@ class SettingsViewModel(
                 SettingsAction.OnDeleteAudio -> audioRepo.delete()
             }
         }
+    }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -121,4 +122,5 @@ class SettingsViewModel(
                 launch { audioRepo.refresh() }
             }
         }
+    }
 }

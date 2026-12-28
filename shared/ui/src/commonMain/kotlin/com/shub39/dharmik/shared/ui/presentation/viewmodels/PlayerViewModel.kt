@@ -143,7 +143,7 @@ class PlayerViewModel(
         }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -173,6 +173,7 @@ class PlayerViewModel(
                     .launchIn(this)
             }
         }
+    }
 
     /** Resolves the verse that is playing, in the language of the audio variant. */
     private suspend fun loadVerseText(playback: PlaybackState) {

@@ -47,7 +47,7 @@ interface CollectionsDao {
     )
     suspend fun maxVersePosition(collectionId: Long): Int
 
-    @Insert suspend fun insertVerse(verse: VerseCollectionEntity): Long
+    @Insert suspend fun insertVerse(verse: VerseCollectionEntity)
 
     @Query("UPDATE collection_verses SET notes = :notes WHERE id = :id")
     suspend fun updateNotes(id: Long, notes: String)
