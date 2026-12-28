@@ -143,7 +143,7 @@ class PlayerViewModel(
         }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -159,8 +159,6 @@ class PlayerViewModel(
 
                         val trackChanged = playback.currentTrack != previous.currentTrack
 
-                        // The verse text is resolved from both the track and the audio variant, so
-                        // switching variant alone also has to reload it.
                         if (trackChanged || playback.variant != previous.variant) {
                             loadVerseText(playback)
                         }
@@ -173,6 +171,7 @@ class PlayerViewModel(
                     .launchIn(this)
             }
         }
+    }
 
     /** Resolves the verse that is playing, in the language of the audio variant. */
     private suspend fun loadVerseText(playback: PlaybackState) {

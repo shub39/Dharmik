@@ -19,8 +19,6 @@ package com.shub39.dharmik.shared.core.domain
 val slokaNumbers: List<Int> =
     listOf(47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 55, 20, 35, 27, 20, 24, 28, 78)
 
-// ---- Audio sources ---------------------------------------------------------
-
 /** GitHub repository that publishes the bulk audio asset. */
 const val DHARMIK_REPO = "shub39/Dharmik"
 

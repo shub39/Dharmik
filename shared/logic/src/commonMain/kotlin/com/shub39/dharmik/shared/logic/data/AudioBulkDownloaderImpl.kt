@@ -79,8 +79,6 @@ class AudioBulkDownloaderImpl(
     private var downloadJob: Job? = null
 
     override suspend fun refresh() {
-        // The audio archive is immutable: once it is on disk there is nothing to update, so the
-        // remote manifest is only fetched while the set still needs to be downloaded.
         val localVersion = preferences.getBulkAudioVersion().first()
         if (localVersion != null) {
             _state.value = BulkAudioState.Downloaded(localVersion)
@@ -129,8 +127,6 @@ class AudioBulkDownloaderImpl(
         } catch (e: CancellationException) {
             cleanupArchive()
             _state.value = BulkAudioState.Failed(null)
-            // Nothing is reported here: the same path is also taken when a delete cancels an
-            // in-flight download.
             throw e
         } catch (e: Exception) {
             DharmikLogger.e(TAG, "Bulk audio download failed", e)
@@ -251,8 +247,6 @@ class AudioBulkDownloaderImpl(
         _state.value = BulkAudioState.Extracting
         val zip = store.zipFile
 
-        // Move the downloaded archive into place first: it lives in the same directory as the audio
-        // it replaces, so it must not be removed before being read.
         fs.atomicMove(store.zipPartFile, zip)
 
         extractZip(zip.toString()) { entryPath, bytes ->
@@ -264,8 +258,6 @@ class AudioBulkDownloaderImpl(
             }
         }
 
-        // Replace semantics: the whole set supersedes any per-verse files, so drop the stale `.mp3`
-        // copies now that the `.ogg` set is on disk.
         store.deletePerVerseFiles()
         fs.delete(zip)
     }

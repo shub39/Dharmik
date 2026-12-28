@@ -18,7 +18,10 @@ package com.shub39.dharmik.shared.ui.presentation.chapters
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -31,10 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.shub39.dharmik.shared.ui.presentation.components.LazierBlur
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.arrow_forward_ios
@@ -57,13 +57,13 @@ fun Chapters(
     onPlayChapter: (chapter: Long) -> Unit,
     onRequestPlay: (() -> Unit) -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         Scaffold(modifier = Modifier.widthIn(max = 700.dp)) { paddingValues ->
-            LazierColumn(
-                contentPadding =
-                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
-                // No top bar to fade under, the list starts below the status bar instead.
-                blur = LazierBlur.None,
+            LazyColumn(
+                contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

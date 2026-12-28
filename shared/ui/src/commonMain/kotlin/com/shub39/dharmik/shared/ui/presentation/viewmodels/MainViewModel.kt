@@ -47,7 +47,7 @@ class MainViewModel(
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             datastore
                 .getAppTheme()
@@ -56,20 +56,8 @@ class MainViewModel(
                 }
                 .launchIn(this)
 
-            datastore
-                .getProgressiveBlur()
-                .onEach { pref ->
-                    _state.update {
-                        it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                    }
-                }
-                .launchIn(this)
-
             _state.update { it.copy(isFoss = billing.isFoss()) }
 
-            // The entitlement can change while the app stays open (expiry, refund, or a purchase
-            // made on another device), so the state follows the flow instead of only being read
-            // when the app starts.
             billing.isPlus
                 .drop(1) // The current value is resolved by checkSubscription below.
                 .onEach { isPlus -> applySubscription(isPlus) }
@@ -77,6 +65,7 @@ class MainViewModel(
 
             checkSubscription()
         }
+    }
 
     /** Refreshes the subscription state, called after the paywall is dismissed. */
     fun updateSubscription() {

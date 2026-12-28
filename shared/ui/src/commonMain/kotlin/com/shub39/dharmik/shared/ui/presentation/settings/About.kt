@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
@@ -58,8 +59,7 @@ import com.shub39.dharmik.shared.ui.detachedItemShape
 import com.shub39.dharmik.shared.ui.endItemShape
 import com.shub39.dharmik.shared.ui.leadingItemShape
 import com.shub39.dharmik.shared.ui.listItemColors
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.settings.components.LicenseBottomSheet
@@ -118,10 +118,10 @@ fun About(versionName: String, onBack: () -> Unit, modifier: Modifier = Modifier
             )
         },
     ) { padding ->
-        LazierColumn(
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = LazierDefaults.contentPaddingWith(padding),
+            contentPadding = pageContentPadding(padding),
         ) {
             aboutApp(versionName = versionName, uriHandler = uriHandler)
             engagementLinks(uriHandler)
@@ -202,7 +202,6 @@ private fun LazyListScope.engagementLinks(uriHandler: UriHandler) {
 private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            // App card
             Card(shape = leadingItemShape()) {
                 Row(
                     modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -267,7 +266,6 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                 }
             }
 
-            // dev card
             Card(shape = endItemShape()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

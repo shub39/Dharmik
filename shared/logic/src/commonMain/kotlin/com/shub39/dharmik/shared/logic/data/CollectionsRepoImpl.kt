@@ -51,13 +51,8 @@ class CollectionsRepoImpl(private val dao: CollectionsDao) : CollectionsRepo {
         dao.deleteCollection(id)
     }
 
-    override suspend fun addVerse(
-        collectionId: Long,
-        chapter: Long,
-        verse: Long,
-        notes: String,
-    ): Long {
-        return dao.insertVerse(
+    override suspend fun addVerse(collectionId: Long, chapter: Long, verse: Long, notes: String) {
+        dao.insertVerse(
             VerseCollectionEntity(
                 collectionId = collectionId,
                 position = dao.maxVersePosition(collectionId) + 1,

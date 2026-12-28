@@ -26,8 +26,6 @@ sealed interface SettingsAction {
 
     data class OnSetAppTheme(val appTheme: AppTheme) : SettingsAction
 
-    data class ChangeProgressiveBlur(val pref: Boolean) : SettingsAction
-
     data object OnDownloadAudio : SettingsAction
 
     data object OnCancelAudioDownload : SettingsAction

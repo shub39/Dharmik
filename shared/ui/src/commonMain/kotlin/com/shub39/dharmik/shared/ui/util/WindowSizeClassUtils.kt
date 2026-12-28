@@ -25,33 +25,11 @@ val LocalWindowSizeClass: ProvidableCompositionLocal<WindowSizeClass> = staticCo
     error("No window size class provided")
 }
 
-enum class WindowSize {
-    COMPACT,
-    MEDIUM,
-    EXPANDED;
+fun WindowSizeClass.isCompact(): Boolean = !isAtLeastBreakpoint(600, 480)
 
-    companion object {
-        fun WindowSizeClass.getWindowSize(): WindowSize {
-            return if (isAtLeastBreakpoint(840, 900)) {
-                EXPANDED
-            } else if (isAtLeastBreakpoint(600, 480)) {
-                MEDIUM
-            } else {
-                COMPACT
-            }
-        }
-
-        fun WindowSizeClass.isExpanded(): Boolean = getWindowSize() == EXPANDED
-
-        fun WindowSizeClass.isCompact(): Boolean = getWindowSize() == COMPACT
-
-        /**
-         * Whether the window is too narrow for the navigation rail. Matches the breakpoint used by
-         * the responsive navigation scene, which shows the floating navigation bar below it.
-         */
-        fun WindowSizeClass.isWidthCompact(): Boolean =
-            !isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-
-        fun WindowSizeClass.isMedium(): Boolean = getWindowSize() == MEDIUM
-    }
-}
+/**
+ * Whether the window is too narrow for the navigation rail. Matches the breakpoint used by the
+ * responsive navigation scene, which shows the floating navigation bar below it.
+ */
+fun WindowSizeClass.isWidthCompact(): Boolean =
+    !isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)

@@ -64,9 +64,8 @@ import com.shub39.dharmik.shared.core.domain.PlaybackState
 import com.shub39.dharmik.shared.core.domain.PlaylistSource
 import com.shub39.dharmik.shared.core.domain.VerseCardState
 import com.shub39.dharmik.shared.core.media.MediaPlayerState
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageBottomPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.player.components.PlaylistBottomSheet
@@ -114,7 +113,10 @@ fun Player(
     onAction: (PlayerAction) -> Unit,
     onNavigateToPaywall: () -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val playback = state.playback
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -195,7 +197,7 @@ fun Player(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(LazierDefaults.pageBottomPadding()))
+                    Spacer(modifier = Modifier.height(pageBottomPadding()))
                 }
             }
         }

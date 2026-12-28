@@ -24,8 +24,8 @@ plugins {
 }
 
 val appName = "Dharmik"
-val appVersionCode = 4410
-val appVersionName = "4.4.1"
+val appVersionCode = 4420
+val appVersionName = "4.4.2"
 
 val gitHash =
     providers
@@ -113,7 +113,18 @@ android {
     }
 }
 
-kotlin { compilerOptions { freeCompilerArgs.add("-Xcontext-sensitive-resolution") } }
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
+        )
+        optIn.addAll("ExperimentalStdlibApi")
+    }
+}
 
 dependencies {
     implementation(projects.shared.core)

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,9 +59,7 @@ import com.shub39.dharmik.shared.core.domain.VerseCardState.HINDI
 import com.shub39.dharmik.shared.core.domain.VerseCardState.SANSKRIT
 import com.shub39.dharmik.shared.ui.navigation.Verses
 import com.shub39.dharmik.shared.ui.navigation.versesAt
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
 import com.shub39.dharmik.shared.ui.presentation.removeExtraLineBreaks
@@ -88,7 +87,10 @@ fun Home(
     onNavigateToVerses: (Verses) -> Unit,
     onNavigateToSettings: () -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val isAllEmpty =
             state.favorites.isEmpty() &&
                 state.currentBookMark.first == 1L &&
@@ -123,9 +125,8 @@ fun Home(
                     )
                 },
             ) { paddingValues ->
-                LazierColumn(
-                    contentPadding =
-                        LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+                LazyColumn(
+                    contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     item {

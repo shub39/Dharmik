@@ -95,7 +95,7 @@ class CollectionsViewModel(
         _state.update { it.copy(editor = null) }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -110,4 +110,5 @@ class CollectionsViewModel(
                     .launchIn(this)
             }
         }
+    }
 }

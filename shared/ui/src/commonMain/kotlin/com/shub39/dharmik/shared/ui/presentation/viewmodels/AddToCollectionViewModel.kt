@@ -148,7 +148,7 @@ class AddToCollectionViewModel(
         _state.update { it.copy(isSaving = false, isSaved = true) }
     }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -180,4 +180,5 @@ class AddToCollectionViewModel(
                     .launchIn(this)
             }
         }
+    }
 }

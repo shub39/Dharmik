@@ -52,12 +52,10 @@ class SettingsViewModel(
             .onStart { observeState() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
-    fun onAction(action: SettingsAction) =
+    fun onAction(action: SettingsAction) {
         viewModelScope.launch {
             when (action) {
                 is SettingsAction.OnSetAppTheme -> datastore.setAppTheme(action.appTheme)
-
-                is SettingsAction.ChangeProgressiveBlur -> datastore.setProgressiveBlur(action.pref)
 
                 is SettingsAction.OnSetVerseCardState -> datastore.setVerseCardState(action.state)
 
@@ -70,8 +68,9 @@ class SettingsViewModel(
                 SettingsAction.OnDeleteAudio -> audioRepo.delete()
             }
         }
+    }
 
-    private fun observeState() =
+    private fun observeState() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -94,15 +93,6 @@ class SettingsViewModel(
                     }
                     .launchIn(this)
 
-                datastore
-                    .getProgressiveBlur()
-                    .onEach { pref ->
-                        _state.update {
-                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                        }
-                    }
-                    .launchIn(this)
-
                 audioRepo.state
                     .onEach { bulk -> _state.update { it.copy(bulkAudio = bulk) } }
                     .launchIn(this)
@@ -121,4 +111,5 @@ class SettingsViewModel(
                 launch { audioRepo.refresh() }
             }
         }
+    }
 }

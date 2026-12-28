@@ -47,9 +47,10 @@ private val COMMENTARY_SELECTORS: List<Pair<String, (Commentaries) -> String?>> 
         "Sri Neelkanth" to { it: Commentaries -> it.sriNeelkanth },
         "Sri Ramanuja" to { it: Commentaries -> it.sriRamanuja },
         "Sri Sridhara Swami" to { it: Commentaries -> it.sriSridharaSwami },
-        "Sri Vedantadeshikacharya Venkatanatha" to { it: Commentaries ->
-            it.sriVedantadeshikacharyaVenkatanatha
-        },
+        "Sri Vedantadeshikacharya Venkatanatha" to
+            { it: Commentaries ->
+                it.sriVedantadeshikacharyaVenkatanatha
+            },
         "Swami Chinmayananda" to { it: Commentaries -> it.swamiChinmayananda },
         "Sri Abhinavgupta" to { it: Commentaries -> it.sriAbhinavgupta },
         "Sri Jayatritha" to { it: Commentaries -> it.sriJayatritha },
@@ -65,7 +66,7 @@ private val COMMENTARY_SELECTORS: List<Pair<String, (Commentaries) -> String?>> 
 
 private fun Commentaries.visibleEntries(): List<Pair<String, String>> =
     buildList(COMMENTARY_SELECTORS.size) {
-        COMMENTARY_SELECTORS.forEach { [name, text] ->
+        COMMENTARY_SELECTORS.forEach { (name, text) ->
             val value = text(this@visibleEntries)?.takeIf { it.isNotEmpty() }
             if (value != null) add(name to value)
         }

@@ -19,34 +19,21 @@ package com.shub39.dharmik.shared.ui.presentation.collections
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,40 +43,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.shub39.dharmik.shared.core.domain.VerseCardState.ENGLISH
-import com.shub39.dharmik.shared.core.domain.VerseCardState.HINDI
-import com.shub39.dharmik.shared.core.domain.VerseCardState.SANSKRIT
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
+import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionDeleteDialog
 import com.shub39.dharmik.shared.ui.presentation.collections.components.CollectionEditorDialog
 import com.shub39.dharmik.shared.ui.presentation.collections.components.NoteEditorDialog
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.PageFill
+import com.shub39.dharmik.shared.ui.presentation.collections.components.collectionVerseItems
+import com.shub39.dharmik.shared.ui.presentation.components.pageContentPadding
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
-import com.shub39.dharmik.shared.ui.presentation.removeExtraLineBreaks
-import com.shub39.dharmik.shared.ui.segmentedListItemShapes
-import com.shub39.dharmik.shared.ui.theme.getHindiFont
-import com.shub39.dharmik.shared.ui.theme.getSanskritFont
 import com.shub39.dharmik.shared.ui.theme.getTitleFont
 import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.arrow_back
-import dharmik.shared.ui.generated.resources.cancel
-import dharmik.shared.ui.generated.resources.collection
-import dharmik.shared.ui.generated.resources.collections_empty
 import dharmik.shared.ui.generated.resources.delete
 import dharmik.shared.ui.generated.resources.delete_collection
-import dharmik.shared.ui.generated.resources.delete_collection_message
 import dharmik.shared.ui.generated.resources.edit
 import dharmik.shared.ui.generated.resources.edit_collection
-import dharmik.shared.ui.generated.resources.edit_note
 import dharmik.shared.ui.generated.resources.more
 import dharmik.shared.ui.generated.resources.more_options
 import dharmik.shared.ui.generated.resources.navigate_back
-import dharmik.shared.ui.generated.resources.remove_verse
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,7 +83,10 @@ fun CollectionDetail(
     onBack: () -> Unit,
     onRequestWrite: (() -> Unit) -> Unit,
 ) =
-    PageFill(modifier = modifier.background(colorScheme.background)) {
+    Box(
+        modifier = modifier.fillMaxSize().background(colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
         val collection = state.collection
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -136,8 +111,6 @@ fun CollectionDetail(
                     colors = transparentTopAppBarColors(),
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {
-                        // Hidden in the detail pane of a list-detail scene, which owns its own
-                        // back affordance.
                         if (LocalBackButtonVisibility.current) {
                             FilledTonalIconButton(onClick = onBack) {
                                 Icon(
@@ -199,9 +172,8 @@ fun CollectionDetail(
                 )
             },
         ) { paddingValues ->
-            LazierColumn(
-                contentPadding =
-                    LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
+            LazyColumn(
+                contentPadding = pageContentPadding(paddingValues, horizontalEdge = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (!collection?.description.isNullOrBlank()) {
@@ -214,96 +186,14 @@ fun CollectionDetail(
                     }
                 }
 
-                if (state.verses.isEmpty()) {
-                    item { VersesEmpty() }
-                } else {
-                    itemsIndexed(
-                        items = state.verses,
-                        key = { _, item -> item.id },
-                        contentType = { _, _ -> "verse" },
-                    ) { index, item ->
-                        SegmentedListItem(
-                            onClick = { onNavigateToVerses(item.chapter, item.verse) },
-                            shapes = segmentedListItemShapes(index, state.verses.size),
-                            colors =
-                                ListItemDefaults.colors(
-                                    containerColor = colorScheme.surfaceContainer
-                                ),
-                            content = {
-                                val text =
-                                    remember(item.chapter, item.verse, state.verseCardState) {
-                                        when (state.verseCardState) {
-                                            ENGLISH -> item.gitaVerse.translations.shriPurohitSwami
-                                            HINDI -> item.gitaVerse.translations.swamiTejomayananda
-                                            SANSKRIT -> item.gitaVerse.text
-                                        }.removeExtraLineBreaks()
-                                    }
-
-                                Text(
-                                    text = text,
-                                    fontFamily =
-                                        when (state.verseCardState) {
-                                            ENGLISH,
-                                            HINDI -> getHindiFont()
-                                            SANSKRIT -> getSanskritFont()
-                                        },
-                                    fontSize = state.fontSize.sp,
-                                    lineHeight = state.fontSize.plus(3).sp,
-                                )
-                            },
-                            supportingContent = {
-                                Column {
-                                    Text(
-                                        text = "Chapter ${item.chapter}, Verse ${item.verse}",
-                                        color = colorScheme.primary,
-                                    )
-
-                                    if (item.notes.isNotBlank()) {
-                                        Spacer(modifier = Modifier.height(8.dp))
-
-                                        Text(
-                                            text = item.notes,
-                                            color = colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            },
-                            trailingContent = {
-                                Row {
-                                    IconButton(
-                                        onClick = {
-                                            onRequestWrite {
-                                                onAction(CollectionDetailAction.EditNotes(item))
-                                            }
-                                        }
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.edit),
-                                            contentDescription =
-                                                stringResource(Res.string.edit_note),
-                                        )
-                                    }
-
-                                    IconButton(
-                                        onClick = {
-                                            onRequestWrite {
-                                                onAction(
-                                                    CollectionDetailAction.RemoveVerse(item.id)
-                                                )
-                                            }
-                                        }
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.delete),
-                                            contentDescription =
-                                                stringResource(Res.string.remove_verse),
-                                        )
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
+                collectionVerseItems(
+                    verses = state.verses,
+                    verseCardState = state.verseCardState,
+                    fontSize = state.fontSize,
+                    onNavigateToVerses = onNavigateToVerses,
+                    onRequestWrite = onRequestWrite,
+                    onAction = onAction,
+                )
             }
         }
 
@@ -330,52 +220,6 @@ fun CollectionDetail(
         }
 
         if (state.confirmDelete) {
-            AlertDialog(
-                onDismissRequest = { onAction(CollectionDetailAction.DismissDelete) },
-                icon = {
-                    Icon(painter = painterResource(Res.drawable.delete), contentDescription = null)
-                },
-                title = { Text(text = stringResource(Res.string.delete_collection)) },
-                text = { Text(text = stringResource(Res.string.delete_collection_message)) },
-                confirmButton = {
-                    TextButton(onClick = { onAction(CollectionDetailAction.ConfirmDelete) }) {
-                        Text(text = stringResource(Res.string.delete))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { onAction(CollectionDetailAction.DismissDelete) }) {
-                        Text(text = stringResource(Res.string.cancel))
-                    }
-                },
-            )
+            CollectionDeleteDialog(onAction = onAction)
         }
     }
-
-@Composable
-private fun VersesEmpty() {
-    Column(
-        modifier = Modifier.heightIn(min = 320.dp).fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            modifier =
-                Modifier.size(48.dp)
-                    .background(
-                        color = colorScheme.primaryContainer,
-                        shape = MaterialShapes.Sunny.toShape(),
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.collection),
-                contentDescription = null,
-                tint = colorScheme.onPrimaryContainer,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(text = stringResource(Res.string.collections_empty), textAlign = TextAlign.Center)
-    }
-}
