@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.4.2",
+    "changes": [
+      "Miscellaneous performance fixes",
+      "Remote Progressive Blur. It will be added again when it's stable to use."
+    ]
+  },
+  {
     "version": "4.4.1",
     "changes": [
       "Miscellaneous Performance Fixes"

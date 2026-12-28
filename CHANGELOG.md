@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.2
+- Miscellaneous performance fixes
+- Remote Progressive Blur. It will be added again when it's stable to use.
+
 ## 4.4.1
 - Miscellaneous Performance Fixes
 
