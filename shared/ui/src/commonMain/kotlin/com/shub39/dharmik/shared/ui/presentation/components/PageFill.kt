@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-// Wrapper to center content on a full screen surface
 @Composable
 fun PageFill(modifier: Modifier = Modifier, content: @Composable (BoxScope.() -> Unit)) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center, content = content)

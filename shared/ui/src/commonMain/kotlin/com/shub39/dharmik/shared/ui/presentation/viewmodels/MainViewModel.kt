@@ -67,9 +67,6 @@ class MainViewModel(
 
             _state.update { it.copy(isFoss = billing.isFoss()) }
 
-            // The entitlement can change while the app stays open (expiry, refund, or a purchase
-            // made on another device), so the state follows the flow instead of only being read
-            // when the app starts.
             billing.isPlus
                 .drop(1) // The current value is resolved by checkSubscription below.
                 .onEach { isPlus -> applySubscription(isPlus) }

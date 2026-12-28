@@ -71,14 +71,10 @@ fun DharmikNavDisplay(
 
     val stack = retain { TopLevelBackStack() }
 
-    // Writing collections is a Plus feature: every mutating affordance of the collections screens
-    // goes through this, which either performs the action or opens the paywall.
     val requestWrite: (() -> Unit) -> Unit = { action ->
         if (state.isUserSubscribed) action() else stack.add(Paywall)
     }
 
-    // Listening to playlists is a Plus feature: the player destination and every play affordance
-    // of the chapter and collection lists go through this.
     val requestPlay: (() -> Unit) -> Unit = { action ->
         if (state.isUserSubscribed) action() else stack.add(Paywall)
     }
@@ -90,8 +86,6 @@ fun DharmikNavDisplay(
 
     CompositionLocalProvider(
         LocalWindowSizeClass provides windowSizeClass,
-        // The navigation bar is only drawn on the top level destinations, so the page content only
-        // has to make room for it there.
         LocalNavBarVisible provides (stack.backStack.lastOrNull()?.isBaseRoute == true),
     ) {
         DharmikTheme(theme = state.theme) {
@@ -204,8 +198,6 @@ private fun EntryProviderScope<Route>.collectionScreens(
 }
 
 private fun EntryProviderScope<Route>.homeScreens(stack: TopLevelBackStack) {
-    // Two-pane capable so that opening a bookmark or favourite keeps the list visible on wide
-    // windows.
     entry<Home>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<HomeViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -239,8 +231,6 @@ private fun EntryProviderScope<Route>.chaptersScreens(
 }
 
 private fun EntryProviderScope<Route>.playerScreens(stack: TopLevelBackStack) {
-    // Deliberately not a list-detail or two-pane entry: the player owns the whole window. The Plus
-    // gate lives on the screen itself, which offers the paywall instead of the transport controls.
     entry<Player>(metadata = fadeTransitionMetadata()) { route ->
         val viewModel = koinViewModel<PlayerViewModel> { parametersOf(route) }
         val state by viewModel.state.collectAsStateWithLifecycle()

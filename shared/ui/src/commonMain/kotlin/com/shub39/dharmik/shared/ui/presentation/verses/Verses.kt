@@ -16,24 +16,16 @@
  */
 package com.shub39.dharmik.shared.ui.presentation.verses
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
@@ -45,7 +37,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,32 +52,21 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shub39.dharmik.shared.core.domain.GitaVerse
-import com.shub39.dharmik.shared.core.domain.VerseCardState
 import com.shub39.dharmik.shared.ui.navigation.LocalBackButtonVisibility
-import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
 import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
-import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
-import com.shub39.dharmik.shared.ui.presentation.components.VerseCard
 import com.shub39.dharmik.shared.ui.presentation.components.pageTopBarScrim
 import com.shub39.dharmik.shared.ui.presentation.components.transparentTopAppBarColors
-import com.shub39.dharmik.shared.ui.presentation.verses.components.CommentariesDisplay
-import com.shub39.dharmik.shared.ui.presentation.verses.components.TranslationsDisplay
+import com.shub39.dharmik.shared.ui.presentation.verses.components.VersePage
 import com.shub39.dharmik.shared.ui.util.copyToClipboard
 import dharmik.shared.ui.generated.resources.Res
 import dharmik.shared.ui.generated.resources.add_collection
 import dharmik.shared.ui.generated.resources.add_to_collection
 import dharmik.shared.ui.generated.resources.arrow_back
 import dharmik.shared.ui.generated.resources.arrow_forward
-import dharmik.shared.ui.generated.resources.autoplay
 import dharmik.shared.ui.generated.resources.bhagvad_gita
 import dharmik.shared.ui.generated.resources.chapter_template
-import dharmik.shared.ui.generated.resources.content_copy
-import dharmik.shared.ui.generated.resources.favorite
-import dharmik.shared.ui.generated.resources.favorite_border
 import dharmik.shared.ui.generated.resources.more
-import dharmik.shared.ui.generated.resources.pause
-import dharmik.shared.ui.generated.resources.play
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -104,8 +84,6 @@ fun Verses(
     PageFill(modifier = modifier.background(colorScheme.background)) {
         val verses = state.currentVerses
 
-        // The view model loads the chapter asynchronously, so there is a frame where it is still
-        // empty.
         if (verses.isEmpty()) return@PageFill
 
         val clipboardManager = LocalClipboard.current
@@ -148,8 +126,6 @@ fun Verses(
                     modifier = Modifier.pageTopBarScrim(),
                     colors = transparentTopAppBarColors(),
                     navigationIcon = {
-                        // Hidden in the detail pane of a list-detail scene, which owns its own back
-                        // affordance.
                         if (LocalBackButtonVisibility.current) {
                             FilledTonalIconButton(
                                 onClick = {
@@ -189,8 +165,10 @@ fun Verses(
                                     },
                                     onClick = {
                                         menuExpanded = false
-                                        verses.getOrNull(state.pagerState.currentPage)
-                                            ?.let { verse -> onAddToCollection(verse) }
+                                        verses.getOrNull(state.pagerState.currentPage)?.let { verse
+                                            ->
+                                            onAddToCollection(verse)
+                                        }
                                     },
                                 )
                             }
@@ -222,12 +200,10 @@ fun Verses(
                         end = padding.calculateRightPadding(LocalLayoutDirection.current),
                     ),
             ) { index ->
-                val currentVerse = verses[index]
-                val scrollState = rememberLazyListState()
-
-                LazierColumn(
-                    state = scrollState,
-                    modifier = Modifier.fillMaxSize(),
+                VersePage(
+                    index = index,
+                    verse = verses[index],
+                    state = state,
                     contentPadding =
                         PaddingValues(
                             start = 8.dp,
@@ -237,143 +213,11 @@ fun Verses(
                                 padding.calculateBottomPadding() +
                                     LazierDefaults.pageBottomPadding(),
                         ),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    item {
-                        val isFavorite = currentVerse.key in state.favoriteKeys
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            ToggleButton(
-                                checked = isFavorite,
-                                onCheckedChange = { action(VersesAction.SetFave(currentVerse)) },
-                                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    painter =
-                                        painterResource(
-                                            if (isFavorite) {
-                                                Res.drawable.favorite
-                                            } else {
-                                                Res.drawable.favorite_border
-                                            }
-                                        ),
-                                    contentDescription = null,
-                                )
-                            }
-
-                            ToggleButton(
-                                checked = false,
-                                onCheckedChange = {
-                                    coroutineScope.launch {
-                                        copyToClipboard(
-                                            clipboardManager,
-                                            when (state.verseCardState) {
-                                                ENGLISH ->
-                                                    currentVerse.translations.shriPurohitSwami
-                                                HINDI ->
-                                                    currentVerse.translations.swamiTejomayananda
-                                                SANSKRIT -> currentVerse.text
-                                            },
-                                        )
-                                    }
-                                },
-                                shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.content_copy),
-                                    contentDescription = null,
-                                )
-                            }
-
-                            ToggleButton(
-                                checked = playback.isPlaying,
-                                onCheckedChange = {
-                                    if (playback.isPlaying) {
-                                        action(VersesAction.Pause)
-                                    } else {
-                                        action(VersesAction.Play(index))
-                                    }
-                                },
-                                shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    painter =
-                                        painterResource(
-                                            if (playback.isPlaying) {
-                                                Res.drawable.pause
-                                            } else {
-                                                Res.drawable.play
-                                            }
-                                        ),
-                                    contentDescription = "Play/Pause",
-                                )
-                            }
-
-                            ToggleButton(
-                                checked = state.autoPlay,
-                                onCheckedChange = {
-                                    action(VersesAction.SetAutoPlay(!state.autoPlay))
-                                },
-                                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.autoplay),
-                                    contentDescription = "Autoplay",
-                                )
-                            }
-                        }
-                    }
-
-                    item {
-                        AnimatedContent(targetState = state.verseCardState) { vcState ->
-                            VerseCard(
-                                verse = currentVerse,
-                                fontSize = state.fontSize,
-                                modifier = Modifier.fillMaxWidth(),
-                                state = vcState,
-                            )
-                        }
-                    }
-
-                    item {
-                        ListSelect(
-                            title = null,
-                            options = VerseCardState.entries.toList(),
-                            selected = state.verseCardState,
-                            onSelectedChange = { action(VersesAction.SetVerseCardState(it)) },
-                            labelProvider = { Text(text = it.fullName) },
-                        )
-                    }
-
-                    item { Spacer(modifier = Modifier.height(16.dp)) }
-
-                    item {
-                        TranslationsDisplay(
-                            translations = currentVerse.translations,
-                            onCopy = {
-                                coroutineScope.launch { copyToClipboard(clipboardManager, it) }
-                            },
-                        )
-                    }
-
-                    item { Spacer(modifier = Modifier.height(16.dp)) }
-
-                    item {
-                        CommentariesDisplay(
-                            commentaries = currentVerse.commentaries,
-                            onCopy = {
-                                coroutineScope.launch { copyToClipboard(clipboardManager, it) }
-                            },
-                        )
-                    }
-                }
+                    onAction = action,
+                    onCopy = { text ->
+                        coroutineScope.launch { copyToClipboard(clipboardManager, text) }
+                    },
+                )
             }
         }
     }

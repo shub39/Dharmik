@@ -50,46 +50,27 @@ class NoOpMediaPlayer : MediaPlayer {
         startIndex: Int,
         playWhenReady: Boolean,
     ) {
-        // Inert: stays Idle, never prepares, never plays.
         _currentIndex.value = startIndex
         _state.value = MediaPlayerState.Idle
     }
 
-    override suspend fun replaceTrack(index: Int, source: MediaSource) {
-        // Inert.
-    }
+    override suspend fun replaceTrack(index: Int, source: MediaSource) = Unit
 
-    override suspend fun play() {
-        // Inert.
-    }
+    override suspend fun play() = Unit
 
-    override suspend fun pause() {
-        // Inert.
-    }
+    override suspend fun pause() = Unit
 
-    override suspend fun stop() {
-        // Inert.
-    }
+    override suspend fun stop() = Unit
 
-    override suspend fun seekTo(position: Long) {
-        // Inert.
-    }
+    override suspend fun seekTo(position: Long) = Unit
 
-    override suspend fun seekToIndex(index: Int) {
-        // Inert.
-    }
+    override suspend fun seekToIndex(index: Int) = Unit
 
-    override suspend fun skipToNext() {
-        // Inert.
-    }
+    override suspend fun skipToNext() = Unit
 
-    override suspend fun skipToPrevious() {
-        // Inert.
-    }
+    override suspend fun skipToPrevious() = Unit
 
-    override fun release() {
-        // Inert.
-    }
+    override fun release() = Unit
 }
 
 /**

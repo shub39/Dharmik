@@ -107,14 +107,10 @@ class VersesViewModel(
                     action.coroutineScope.launch {
                         _state.value.pagerState.animateScrollToPage(action.index)
 
-                        // Saved for every page change, including the ones playback drives, so the
-                        // bookmark keeps up with what is being listened to.
                         if (route.saveBookmarks) {
                             datastore.setBgBookMark(LongPair(route.chapter, action.index.toLong()))
                         }
 
-                        // The pager also moves when playback advances, so only a real user change
-                        // should stop the audio.
                         val playingPage =
                             _state.value.playback.currentTrack?.verse?.toInt()?.minus(1)
                         if (playingPage == action.index) return@launch
@@ -191,7 +187,7 @@ class VersesViewModel(
                         val previous = _state.value.playback
                         val visible =
                             playback.currentTrack != previous.currentTrack ||
-                                    playback.isPlaying != previous.isPlaying
+                                playback.isPlaying != previous.isPlaying
 
                         if (visible) _state.update { it.copy(playback = playback) }
                     }

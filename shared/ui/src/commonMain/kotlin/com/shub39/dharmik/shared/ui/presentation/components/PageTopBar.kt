@@ -40,8 +40,6 @@ fun pageTopBarGradient(): Brush {
 
     return remember(useProgressiveBlur, background) {
         if (useProgressiveBlur) {
-            // Content is faded out by the progressive blur, so the gradient only has to blend the
-            // bar into the page.
             Brush.verticalGradient(
                 0f to background,
                 0.5f to background.copy(alpha = 0.7f),
@@ -49,8 +47,6 @@ fun pageTopBarGradient(): Brush {
                 1f to background.copy(alpha = 0f),
             )
         } else {
-            // Without the blur the gradient is the only thing keeping the scrolling content from
-            // colliding with the top bar, so it stays opaque for longer.
             Brush.verticalGradient(
                 0f to background,
                 0.35f to background.copy(alpha = 0.98f),

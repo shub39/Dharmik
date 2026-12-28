@@ -159,8 +159,6 @@ class PlayerViewModel(
 
                         val trackChanged = playback.currentTrack != previous.currentTrack
 
-                        // The verse text is resolved from both the track and the audio variant, so
-                        // switching variant alone also has to reload it.
                         if (trackChanged || playback.variant != previous.variant) {
                             loadVerseText(playback)
                         }

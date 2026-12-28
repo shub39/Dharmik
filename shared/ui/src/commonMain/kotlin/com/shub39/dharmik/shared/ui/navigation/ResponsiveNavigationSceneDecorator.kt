@@ -81,8 +81,6 @@ data class ResponsiveNavigationScene<T : Any>(
                         Box(modifier = Modifier.weight(1f)) { scene.content() }
                     }
                 } else {
-                    // The navigation bar floats over the page content instead of taking layout
-                    // space, so the lists scroll underneath it.
                     Box(Modifier.fillMaxSize()) {
                         Box(modifier = Modifier.fillMaxSize()) { scene.content() }
                         Box(

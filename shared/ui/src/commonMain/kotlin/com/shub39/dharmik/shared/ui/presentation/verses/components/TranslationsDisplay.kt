@@ -51,7 +51,7 @@ private val TRANSLATION_SELECTORS: List<Pair<String, (Translations) -> String>> 
 
 private fun Translations.visibleEntries(): List<Pair<String, String>> =
     buildList(TRANSLATION_SELECTORS.size) {
-        TRANSLATION_SELECTORS.forEach { [name, text] ->
+        TRANSLATION_SELECTORS.forEach { (name, text) ->
             val value = text(this@visibleEntries)
             if (value.isNotEmpty()) add(name to value)
         }
@@ -70,7 +70,7 @@ fun TranslationsDisplay(translations: Translations, onCopy: (String) -> Unit) {
             modifier = Modifier.padding(8.dp),
         )
 
-        entries.forEachIndexed { index, [key, value] ->
+        entries.forEachIndexed { index, (key, value) ->
             val isExpanded = currentSelected == key
 
             ExpandableListItem(

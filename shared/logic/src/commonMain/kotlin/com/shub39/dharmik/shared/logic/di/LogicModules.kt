@@ -59,9 +59,6 @@ class LogicModules {
     fun getHttpClient(): HttpClient = HttpClient {
         install(HttpTimeout) {
             connectTimeoutMillis = 30_000
-            // Abort a transfer that stops receiving data so the bulk downloader can resume it
-            // instead of blocking forever. No requestTimeout: a 360 MB archive legitimately
-            // takes minutes to download.
             socketTimeoutMillis = 30_000
         }
     }

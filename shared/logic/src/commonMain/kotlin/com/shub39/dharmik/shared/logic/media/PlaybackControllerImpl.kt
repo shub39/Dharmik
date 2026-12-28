@@ -84,8 +84,6 @@ class PlaybackControllerImpl(
                 .collect {}
         }
 
-        // Keeping the index and the offline prefetch together means the prefetch always sees the
-        // track that just started.
         scope.launch {
             player.currentIndex
                 .onEach { index ->
@@ -262,9 +260,6 @@ class PlaybackControllerImpl(
         prefetchJob?.cancel()
         prefetchJob =
             scope.launch {
-                // The current track was most likely streamed, store it for offline listening. The
-                // upcoming one is also swapped in as a local file so that it does not have to be
-                // streamed again.
                 listOf(index, index + 1).distinct().forEach { playlistIndex ->
                     val track = playlist.tracks.getOrNull(playlistIndex) ?: return@forEach
 

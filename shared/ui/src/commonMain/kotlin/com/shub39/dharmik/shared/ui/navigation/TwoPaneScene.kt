@@ -31,7 +31,6 @@ import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 
-// --- TwoPaneScene ---
 /** A custom [Scene] that displays two [NavEntry]s side-by-side in a 50/50 split. */
 data class TwoPaneScene<T : Any>(
     override val key: Any,
@@ -58,7 +57,6 @@ data class TwoPaneScene<T : Any>(
     object TwoPaneKey : NavMetadataKey<Boolean>
 }
 
-// --- TwoPaneSceneStrategy ---
 /**
  * A [SceneStrategy] that activates a [TwoPaneScene] if the window is wide enough and the top two
  * back stack entries declare support for two-pane display.
@@ -67,16 +65,12 @@ class TwoPaneSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : Scen
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
 
-        // Condition 1: Only return a Scene if the window is sufficiently wide to render two panes.
-        // We use isWidthAtLeastBreakpoint with WIDTH_DP_MEDIUM_LOWER_BOUND (600dp).
         if (!windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)) {
             return null
         }
 
         val lastTwoEntries = entries.takeLast(2)
 
-        // Condition 2: Only return a Scene if there are two entries, and both have declared
-        // they can be displayed in a two pane scene.
         return if (
             lastTwoEntries.size == 2 &&
                 lastTwoEntries.all { it.metadata.contains(TwoPaneScene.TwoPaneKey) }
@@ -84,17 +78,10 @@ class TwoPaneSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : Scen
             val firstEntry = lastTwoEntries.first()
             val secondEntry = lastTwoEntries.last()
 
-            // The scene key must uniquely represent the state of the scene.
-            // A Pair of the first and second entry keys ensures uniqueness.
             val sceneKey = Pair(firstEntry.contentKey, secondEntry.contentKey)
 
             TwoPaneScene(
                 key = sceneKey,
-                // Where we go back to is a UX decision. In this case, we only remove the top
-                // entry from the back stack, despite displaying two entries in this scene.
-                // This is because in this app we only ever add one entry to the
-                // back stack at a time. It would therefore be confusing to the user to add one
-                // when navigating forward, but remove two when navigating back.
                 previousEntries = entries.dropLast(1),
                 firstEntry = firstEntry,
                 secondEntry = secondEntry,
