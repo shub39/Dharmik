@@ -56,15 +56,6 @@ class MainViewModel(
                 }
                 .launchIn(this)
 
-            datastore
-                .getProgressiveBlur()
-                .onEach { pref ->
-                    _state.update {
-                        it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                    }
-                }
-                .launchIn(this)
-
             _state.update { it.copy(isFoss = billing.isFoss()) }
 
             billing.isPlus

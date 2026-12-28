@@ -31,7 +31,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,7 +50,6 @@ import com.shub39.dharmik.shared.ui.presentation.components.ListSelect
 import com.shub39.dharmik.shared.ui.presentation.components.SettingSlider
 import com.shub39.dharmik.shared.ui.presentation.settings.SettingsAction
 import com.shub39.dharmik.shared.ui.presentation.settings.SettingsState
-import com.shub39.dharmik.shared.ui.progressiveBlurPossible
 import com.shub39.dharmik.shared.ui.segmentedListItemShapes
 import dharmik.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -152,32 +150,6 @@ internal fun AppearanceSection(state: SettingsState, onAction: (SettingsAction) 
                     },
                 )
             }
-        }
-
-        if (progressiveBlurPossible()) {
-            ListItem(
-                colors = listItemColors(),
-                leadingContent = {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.blur_on),
-                        contentDescription = null,
-                    )
-                },
-                content = { Text(text = stringResource(Res.string.progressive_blur)) },
-                supportingContent = {
-                    Text(
-                        text = stringResource(Res.string.progressive_blur_desc),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                trailingContent = {
-                    Switch(
-                        checked = state.theme.isProgressiveBlurEnabled,
-                        onCheckedChange = { onAction(SettingsAction.ChangeProgressiveBlur(it)) },
-                    )
-                },
-            )
         }
 
         Column(

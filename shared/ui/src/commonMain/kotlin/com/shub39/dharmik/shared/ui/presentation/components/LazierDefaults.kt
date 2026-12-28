@@ -21,15 +21,9 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
-import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shub39.dharmik.shared.ui.LocalProgressiveBlurEnabled
-import com.shub39.dharmik.shared.ui.progressiveBlurPossible
 import com.shub39.dharmik.shared.ui.util.LocalWindowSizeClass
 import com.shub39.dharmik.shared.ui.util.WindowSize.Companion.isWidthCompact
 
@@ -42,15 +36,6 @@ object PageInsets {
     val Edge: Dp = 16.dp
 }
 
-/** Which edges of a lazily laid out page fade out behind the app chrome. */
-enum class LazierBlur {
-    /** No blur at all. */
-    None,
-
-    /** Fade out at the top edge, behind the top bar. */
-    Top,
-}
-
 /**
  * Whether the navigation bar is drawn over the page. Provided by the navigation host, because the
  * bar only belongs to the top level destinations and is hidden on everything that is pushed on top
@@ -60,13 +45,6 @@ val LocalNavBarVisible = staticCompositionLocalOf { true }
 
 /** Defaults shared by the page level scroll containers. */
 object LazierDefaults {
-    private val EdgeBlur: Dp = 24.dp
-
-    private val TopEdgeBlurSpec: BlurRadiusSpec =
-        BlurRadiusSpec.verticalGradient(
-            listOf(BlurStop(0f, EdgeBlur), BlurStop(0.13f, 0.dp), BlurStop(1f, 0.dp))
-        )
-
     /**
      * Bottom space taken by the floating navigation bar that overlays the page, or zero when the
      * navigation rail is used or the bar is hidden.
@@ -118,32 +96,5 @@ object LazierDefaults {
             top = scaffoldPadding.calculateTopPadding() + page.calculateTopPadding(),
             bottom = scaffoldPadding.calculateBottomPadding() + page.calculateBottomPadding(),
         )
-    }
-
-    /**
-     * Applies the progressive edge blur requested by [blur], if the platform supports it and the
-     * user has not turned it off in the settings.
-     */
-    @Composable
-    fun Modifier.lazierEdgeBlur(blur: LazierBlur): Modifier {
-        val spec = edgeBlurSpec(blur) ?: return this
-
-        return this.blur(blurRadiusSpec = spec)
-    }
-
-    /**
-     * Progressive blur that fades the scrolling content out at the requested edges. Returns null
-     * when no blur is requested, when the platform cannot render progressive blur, or when the user
-     * disabled it through [LocalProgressiveBlurEnabled].
-     */
-    @Composable
-    fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
-        if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
-        if (!LocalProgressiveBlurEnabled.current) return null
-
-        return when (edges) {
-            LazierBlur.Top -> TopEdgeBlurSpec
-            LazierBlur.None -> null
-        }
     }
 }

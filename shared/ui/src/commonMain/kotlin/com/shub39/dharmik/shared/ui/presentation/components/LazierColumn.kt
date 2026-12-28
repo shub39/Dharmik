@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults.lazierEdgeBlur
 
 /**
  * Page level [LazyColumn] that draws the app content edge to edge, scrolling underneath the
@@ -45,8 +44,6 @@ import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults.lazie
  *   [LazierDefaults.contentPaddingWith], which adds the page edges and the space taken by the
  *   overlaid navigation bar on top of the padding handed over by `Scaffold`.
  * @param extraPadding insets added on top of [contentPadding].
- * @param blur which edges to fade the content out at with a progressive blur. The blur itself can
- *   be turned off for the whole app from the settings.
  */
 @Composable
 fun LazierColumn(
@@ -54,7 +51,6 @@ fun LazierColumn(
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
     extraPadding: PaddingValues = PaddingValues(0.dp),
-    blur: LazierBlur = LazierBlur.Top,
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
         if (!reverseLayout) Arrangement.Top else Arrangement.Bottom,
@@ -89,6 +85,6 @@ fun LazierColumn(
         overscrollEffect = overscrollEffect,
         cacheWindow = cacheWindow,
         content = content,
-        modifier = modifier.lazierEdgeBlur(blur),
+        modifier = modifier,
     )
 }

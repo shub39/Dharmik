@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.shub39.dharmik.shared.ui.presentation.components.LazierBlur
 import com.shub39.dharmik.shared.ui.presentation.components.LazierColumn
 import com.shub39.dharmik.shared.ui.presentation.components.LazierDefaults
 import com.shub39.dharmik.shared.ui.presentation.components.PageFill
@@ -62,8 +61,6 @@ fun Chapters(
             LazierColumn(
                 contentPadding =
                     LazierDefaults.contentPaddingWith(paddingValues, horizontalEdge = 8.dp),
-                // No top bar to fade under, the list starts below the status bar instead.
-                blur = LazierBlur.None,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

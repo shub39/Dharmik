@@ -21,14 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.materialkolor.DynamicMaterialTheme
 import com.shub39.dharmik.shared.core.domain.AppTheme
-import com.shub39.dharmik.shared.ui.LocalProgressiveBlurEnabled
 
 @Composable
 fun DharmikTheme(theme: Theme = Theme(), content: @Composable () -> Unit) {
     val fonts = rememberAppFonts()
 
     CompositionLocalProvider(
-        LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled,
         LocalSanskritFont provides fonts.sanskrit,
         LocalHindiFont provides fonts.hindi,
         LocalTitleFont provides fonts.title,
